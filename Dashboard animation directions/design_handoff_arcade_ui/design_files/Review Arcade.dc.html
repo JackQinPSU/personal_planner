@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%}
+body{background:#0e0f12;color:#f4f4f5;font-family:Geist,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{scrollbar-width:thin;scrollbar-color:#2a2c33 transparent}
+a{color:inherit;text-decoration:none}
+a:hover{color:#fff}
+svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+textarea{font-family:inherit}
+textarea::placeholder{color:#4b5060}
+@keyframes j-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes j-pop{0%{transform:scale(.7)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes j-float{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}18%{opacity:1;transform:translate(-50%,-2px) scale(1.06)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+@keyframes j-banner{0%{opacity:0;transform:translateY(10px) scale(.94)}20%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes j-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes j-conf{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+@keyframes j-check{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
+</style>
+</helmet>
+<div style="display:flex;height:100vh;min-height:100vh;background:#0e0f12;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px)">
+
+  <aside style="display:flex;width:224px;flex-shrink:0;flex-direction:column;border-right:1px solid #22242b;background:#131417;padding:20px 12px">
+    <div style="margin-bottom:22px;padding:0 8px">
+      <p style="margin:0;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:#6b7080">Internship</p>
+      <p style="margin:2px 0 0;font:600 14px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;color:#f4f4f5">PLANNER</p>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:3px">
+      <a href="Dashboard Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>Dashboard</a>
+      <a href="Applications Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"></path></svg>Applications</a>
+      <a href="Networking Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Networking</a>
+      <a href="Ledger Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></svg>Ledger</a>
+      <a href="Planner Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>Planner</a>
+      <a href="#" style="position:relative;display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:600 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:rgba(251,146,60,.12);color:#fdba74;box-shadow:inset 0 0 0 1px rgba(251,146,60,.4)"><span style="position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:2px;background:#fb923c;box-shadow:0 0 10px rgba(251,146,60,.8)"></span><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>Weekly Review</a>
+    </nav>
+    <div style="margin-top:auto;border:1px solid #22242b;border-radius:5px;background:#0f1013;padding:11px">
+      <p style="margin:0;font:400 9px 'Geist Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6b7080">Review</p>
+      <p style="margin:4px 0 0;display:flex;align-items:center;gap:6px;font:600 12px 'Geist Mono',ui-monospace,monospace;color:{{ progressColor }}"><span style="width:6px;height:6px;border-radius:9999px;background:{{ progressColor }};box-shadow:0 0 8px {{ progressColor }};animation:j-blink calc(2s / var(--jspeed,1)) ease-in-out infinite"></span>{{ answered }}/6 ANSWERED</p>
+    </div>
+  </aside>
+
+  <main style="min-width:0;flex:1;overflow-y:auto">
+    <div style="margin:0 auto;max-width:760px;padding:32px 32px 72px">
+
+      <div style="margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both">
+        <div>
+          <h1 style="margin:0;font:600 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.26em;text-transform:uppercase;color:#6b7080">Weekly review</h1>
+          <p style="margin:4px 0 0;font:600 22px 'Geist Mono',ui-monospace,monospace;color:#f4f4f5">{{ rangeLabel }}</p>
+        </div>
+        <div style="display:flex;align-items:center;border:1px solid #2a2c33;border-radius:4px;background:#131417;overflow:hidden">
+          <button onClick="{{ prevWeek }}" style="border:0;background:none;cursor:pointer;color:#8b90a0;padding:8px 10px;display:flex;transition:background .16s,color .16s" style-hover="background:#1c1e24;color:#f4f4f5"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+          <button onClick="{{ thisWeek }}" style="border-left:1px solid #2a2c33;border-right:1px solid #2a2c33;border-top:0;border-bottom:0;background:none;cursor:pointer;color:#8b90a0;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 12px;transition:background .16s,color .16s" style-hover="background:#1c1e24;color:#f4f4f5">This week</button>
+          <button onClick="{{ nextWeek }}" style="border:0;background:none;cursor:pointer;color:#8b90a0;padding:8px 10px;display:flex;transition:background .16s,color .16s" style-hover="background:#1c1e24;color:#f4f4f5"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.05s">
+        <span style="display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(59,130,246,.45);border-radius:4px;background:rgba(59,130,246,.1);color:#60a5fa;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px"><span style="width:5px;height:5px;border-radius:1px;background:#60a5fa;box-shadow:0 0 7px #60a5fa"></span>Most pushed · Interview Prep · 6.0h</span>
+        <span style="display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(217,119,6,.45);border-radius:4px;background:rgba(217,119,6,.1);color:#fbbf24;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px"><span style="width:5px;height:5px;border-radius:1px;background:#fbbf24;box-shadow:0 0 7px #fbbf24"></span>Neglected · Networking · 0.8h</span>
+      </div>
+
+      <div style="border:1px solid #2a2c33;border-radius:6px;background:#191b20;padding:18px;margin-bottom:14px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.08s">
+        <p style="margin:0 0 14px;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:#6b7080">The week in hours</p>
+        <div style="display:flex;align-items:flex-end;gap:10px;height:130px">
+          <sc-for list="{{ bars }}" as="b" hint-placeholder-count="5">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end">
+              <span style="font:500 10px 'Geist Mono',ui-monospace,monospace;color:#c7cad2">{{ b.hoursLabel }}</span>
+              <div style="width:100%;border-radius:3px 3px 0 0;transition:height .8s cubic-bezier(.16,1,.3,1);height:{{ b.h }}px;background:{{ b.color }};box-shadow:{{ b.glow }}"></div>
+              <span style="font:400 9px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b7080;text-align:center;min-height:22px">{{ b.label }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="border:1px solid #2a2c33;border-radius:6px;background:#191b20;padding:18px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.12s">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px">
+            <div>
+              <p style="margin:0 0 8px;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0">Which pillar did I push most?</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ pushedOptions }}" as="o" hint-placeholder-count="5">
+                  <button onClick="{{ o.pick }}" style="border:1px solid {{ o.border }};border-radius:9999px;background:{{ o.bg }};color:{{ o.fg }};font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;cursor:pointer;transition:border-color .16s,background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="transform:translateY(-1px)">{{ o.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div>
+              <p style="margin:0 0 8px;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0">Which pillar was neglected?</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ neglectedOptions }}" as="o" hint-placeholder-count="5">
+                  <button onClick="{{ o.pick }}" style="border:1px solid {{ o.border }};border-radius:9999px;background:{{ o.bg }};color:{{ o.fg }};font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;cursor:pointer;transition:border-color .16s,background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="transform:translateY(-1px)">{{ o.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="position:relative;border:1px solid #2a2c33;border-radius:6px;background:#191b20;padding:18px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.16s">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">
+            <p style="margin:0;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0">Biggest accomplishments?</p>
+            <span style="font:400 9px 'Geist Mono',ui-monospace,monospace;color:{{ accColor }};transition:color .3s">{{ accCount }}</span>
+          </div>
+          <textarea value="{{ accomplishments }}" onChange="{{ onAcc }}" rows="3" placeholder="What am I proud of this week?" style="width:100%;box-sizing:border-box;resize:none;border:1px solid #2a2c33;border-radius:4px;background:#0f1013;color:#f4f4f5;font:400 13px/1.6 Geist,system-ui,sans-serif;padding:12px;outline:none;transition:border-color .18s,box-shadow .18s" style-focus="border-color:#fb923c;box-shadow:0 0 0 3px rgba(251,146,60,.14)"></textarea>
+        </div>
+
+        <div style="border:1px solid #2a2c33;border-radius:6px;background:#191b20;padding:18px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.2s">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">
+            <p style="margin:0;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0">Biggest bottleneck?</p>
+            <span style="font:400 9px 'Geist Mono',ui-monospace,monospace;color:{{ botColor }};transition:color .3s">{{ botCount }}</span>
+          </div>
+          <textarea value="{{ bottleneck }}" onChange="{{ onBot }}" rows="3" placeholder="What slowed me down or held me back?" style="width:100%;box-sizing:border-box;resize:none;border:1px solid #2a2c33;border-radius:4px;background:#0f1013;color:#f4f4f5;font:400 13px/1.6 Geist,system-ui,sans-serif;padding:12px;outline:none;transition:border-color .18s,box-shadow .18s" style-focus="border-color:#fb923c;box-shadow:0 0 0 3px rgba(251,146,60,.14)"></textarea>
+        </div>
+
+        <div style="border:1px solid #2a2c33;border-radius:6px;background:#191b20;padding:18px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.24s">
+          <p style="margin:0 0 14px;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:#6b7080">Next week's plan</p>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px">
+            <div>
+              <p style="margin:0 0 8px;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0">Primary pillar</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ primaryOptions }}" as="o" hint-placeholder-count="5">
+                  <button onClick="{{ o.pick }}" style="border:1px solid {{ o.border }};border-radius:9999px;background:{{ o.bg }};color:{{ o.fg }};font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;cursor:pointer;transition:border-color .16s,background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="transform:translateY(-1px)">{{ o.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div>
+              <p style="margin:0 0 8px;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0">Secondary pillar</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ secondaryOptions }}" as="o" hint-placeholder-count="5">
+                  <button onClick="{{ o.pick }}" style="border:1px solid {{ o.border }};border-radius:9999px;background:{{ o.bg }};color:{{ o.fg }};font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;cursor:pointer;transition:border-color .16s,background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="transform:translateY(-1px)">{{ o.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="position:relative;display:flex;align-items:center;gap:14px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.28s">
+          <button onClick="{{ save }}" style="display:inline-flex;align-items:center;gap:9px;border:1px solid #fb923c;border-radius:4px;background:rgba(251,146,60,.14);color:#fdba74;font:600 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;padding:13px 22px;cursor:pointer;transition:background .16s,box-shadow .16s,transform .14s cubic-bezier(.34,1.56,.64,1)" style-hover="background:rgba(251,146,60,.24);box-shadow:0 0 22px rgba(251,146,60,.32);transform:translateY(-1px)" style-active="transform:scale(.98)">Save review</button>
+          <div style="flex:1;height:6px;border-radius:2px;background:#0f1013;box-shadow:inset 0 0 0 1px #23252c;overflow:hidden">
+            <div style="height:100%;transition:width .8s cubic-bezier(.16,1,.3,1),background .3s;width:{{ progressPct }}%;background:{{ progressColor }};box-shadow:0 0 10px {{ progressColor }}"></div>
+          </div>
+          <span style="font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#6b7080">{{ answered }}/6</span>
+          <sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+            <span style="position:absolute;left:0;top:-42px;display:flex;align-items:center;gap:8px;border:1px solid rgba(74,222,128,.5);border-radius:4px;background:rgba(74,222,128,.12);color:#4ade80;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;animation:j-banner calc(2.2s / var(--jspeed,1)) ease-out forwards">
+              <svg class="ic" width="13" height="13" viewBox="0 0 24 24" style="stroke-dasharray:24;animation:j-check calc(.5s / var(--jspeed,1)) ease-out forwards"><path d="M20 6 9 17l-5-5"></path></svg>Review saved · +12 XP
+            </span>
+          </sc-if>
+          {{ confettiLayer }}
+        </div>
+      </div>
+
+      <sc-for list="{{ fx }}" as="f" hint-placeholder-count="0">
+        <span style="position:fixed;left:50%;bottom:90px;z-index:30;font:600 16px 'Geist Mono',ui-monospace,monospace;letter-spacing:.06em;color:#fcd34d;text-shadow:0 0 16px rgba(252,211,77,.7);pointer-events:none;white-space:nowrap;animation:j-float calc(1.3s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) forwards">{{ f.label }}</span>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;motionSpeed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.4,&quot;max&quot;:2,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;confetti&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+const PILLARS = [
+  { value: "FUNDAMENTALS", label: "Fundamentals", color: "#8b5cf6", hours: 4.5 },
+  { value: "INTERVIEW_PREP", label: "Interview", color: "#3b82f6", hours: 6.0 },
+  { value: "APPLICATIONS", label: "Applications", color: "#f97316", hours: 3.5 },
+  { value: "EXPERIENCE", label: "Experience", color: "#22c55e", hours: 2.0 },
+  { value: "NETWORKING", label: "Networking", color: "#06b6d4", hours: 0.8 },
+];
+
+class Component extends DCLogic {
+  state = {
+    weekOffset: 0,
+    pushed: "INTERVIEW_PREP",
+    neglected: "NETWORKING",
+    accomplishments: "",
+    bottleneck: "",
+    primary: null,
+    secondary: null,
+    saved: false,
+    fx: [],
+    confetti: [],
+    seq: 0,
+  };
+
+  componentDidMount() { this.sync(); }
+  componentDidUpdate() { this.sync(); }
+  componentWillUnmount() { clearTimeout(this._t); }
+  sync() { document.documentElement.style.setProperty("--jspeed", String(this.props.motionSpeed ?? 1)); }
+
+  spawnFx(label) {
+    const id = "fx" + this.state.seq;
+    this.setState((s) => ({ seq: s.seq + 1, fx: s.fx.concat([{ id, label }]) }));
+    setTimeout(() => this.setState((s) => ({ fx: s.fx.filter((f) => f.id !== id) })), 1400);
+  }
+
+  save = () => {
+    this.setState({ saved: true });
+    this.spawnFx("+12 XP · WEEK CLOSED");
+    if (this.props.confetti !== false) {
+      const colors = ["#fbbf24", "#fb923c", "#4ade80", "#22d3ee", "#a78bfa", "#fff"];
+      const bits = [];
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2 + Math.random() * 0.3;
+        const d = 52 + Math.random() * 58;
+        bits.push({ id: "c" + this.state.seq + "_" + i, bg: colors[i % colors.length], dx: Math.round(Math.cos(a) * d) + "px", dy: Math.round(Math.sin(a) * d) + "px" });
+      }
+      this.setState({ confetti: bits });
+      setTimeout(() => this.setState({ confetti: [] }), 1300);
+    }
+    this._t = setTimeout(() => this.setState({ saved: false }), 2250);
+  };
+
+  options(key, exclude) {
+    return PILLARS.filter((p) => !exclude || p.value !== this.state[exclude]).map((p) => {
+      const active = this.state[key] === p.value;
+      return {
+        label: p.label,
+        border: active ? p.color : "#2a2c33",
+        bg: active ? p.color + "26" : "#0f1013",
+        fg: active ? p.color : "#6b7080",
+        pick: () => this.setState({ [key]: active ? null : p.value, saved: false }),
+      };
+    });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const anchor = new Date();
+    anchor.setDate(anchor.getDate() - anchor.getDay() + s.weekOffset * 7);
+    const end = new Date(anchor);
+    end.setDate(anchor.getDate() + 6);
+    const same = anchor.getMonth() === end.getMonth();
+    const rangeLabel = (anchor.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " – " +
+      end.toLocaleDateString(undefined, same ? { day: "numeric" } : { month: "short", day: "numeric" })).toUpperCase();
+
+    const answered = [s.pushed, s.neglected, s.accomplishments.trim(), s.bottleneck.trim(), s.primary, s.secondary].filter(Boolean).length;
+    const pct = Math.round((answered / 6) * 100);
+    const maxH = Math.max(...PILLARS.map((p) => p.hours));
+
+    return {
+      rangeLabel,
+      prevWeek: () => this.setState((st) => ({ weekOffset: st.weekOffset - 1 })),
+      nextWeek: () => this.setState((st) => ({ weekOffset: st.weekOffset + 1 })),
+      thisWeek: () => this.setState({ weekOffset: 0 }),
+
+      bars: PILLARS.map((p) => ({
+        label: p.label, color: p.color,
+        hoursLabel: p.hours.toFixed(1) + "h",
+        h: Math.max(4, Math.round((p.hours / maxH) * 86)),
+        glow: p.hours >= 2 ? "0 0 12px " + p.color : "none",
+      })),
+
+      pushedOptions: this.options("pushed"),
+      neglectedOptions: this.options("neglected"),
+      primaryOptions: this.options("primary"),
+      secondaryOptions: this.options("secondary", "primary"),
+
+      accomplishments: s.accomplishments,
+      bottleneck: s.bottleneck,
+      onAcc: (e) => this.setState({ accomplishments: e.target.value, saved: false }),
+      onBot: (e) => this.setState({ bottleneck: e.target.value, saved: false }),
+      accCount: s.accomplishments.trim().length + " chars",
+      botCount: s.bottleneck.trim().length + " chars",
+      accColor: s.accomplishments.trim().length > 0 ? "#4ade80" : "#4b5060",
+      botColor: s.bottleneck.trim().length > 0 ? "#4ade80" : "#4b5060",
+
+      answered,
+      progressPct: pct,
+      progressColor: answered === 6 ? "#4ade80" : answered >= 3 ? "#fb923c" : "#6b7080",
+      save: this.save,
+      saved: s.saved,
+      fx: s.fx,
+      confettiLayer: s.confetti.length === 0 ? null : React.createElement(
+        "span",
+        { style: { position: "absolute", left: 90, top: 20, pointerEvents: "none" } },
+        s.confetti.map((c) => React.createElement("span", {
+          key: c.id,
+          style: {
+            position: "absolute", width: 7, height: 7, borderRadius: 2, background: c.bg,
+            "--dx": c.dx, "--dy": c.dy,
+            animation: "j-conf calc(1.2s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) forwards",
+          },
+        }))
+      ),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,65 +1,120 @@
-import Image from "next/image";
+"use client";
+
+import { useMemo } from "react";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { useApplications, useDayRatings, useLogEntries, useTodos } from "@/lib/hooks";
+import { Pillar } from "@/lib/types";
+import { StatsCards } from "@/components/dashboard/StatsCards";
+import { TodoList } from "@/components/dashboard/TodoList";
+import { TodaySessions } from "@/components/dashboard/TodaySessions";
+import { TimeByPillarChart } from "@/components/dashboard/TimeByPillarChart";
+import { DailyTimeChart } from "@/components/dashboard/DailyTimeChart";
+import { LedgerCard } from "@/components/dashboard/LedgerCard";
+import { MomentumBar } from "@/components/dashboard/MomentumBar";
+import { applicationsToLogEntries } from "@/lib/ledgerStats";
 
 export default function Home() {
+  const { applications, isLoading: loadingApps } = useApplications();
+  // Unbounded on purpose: streaks and lifetime XP must see full history,
+  // not just a recent window, or they'd silently shrink as data ages out.
+  const { logEntries, isLoading: loadingEntries } = useLogEntries();
+  const { dayRatings } = useDayRatings();
+  const { todos, mutate: mutateTodos } = useTodos();
+
+  const loading = loadingApps || loadingEntries;
+
+  async function addTodo(data: { text: string; pillar: Pillar | null }) {
+    await fetch("/api/todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    await mutateTodos();
+  }
+
+  // Resolves only once the row is gone server-side, which is what lets the
+  // card hold its completion animation until the write has actually landed.
+  async function completeTodo(id: string) {
+    const res = await fetch(`/api/todos/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ done: true }),
+    });
+    if (!res.ok) throw new Error("Failed to complete todo");
+    await mutateTodos();
+  }
+
+  async function deleteTodo(id: string) {
+    await fetch(`/api/todos/${id}`, { method: "DELETE" });
+    await mutateTodos();
+  }
+
+  // Applications count as APPLICATIONS-pillar activity on their applied date,
+  // so the ledger-driven sections below see them alongside real log sessions.
+  const activity = useMemo(
+    () => [...logEntries, ...applicationsToLogEntries(applications)],
+    [logEntries, applications]
+  );
+
+  const dateUpper = new Date()
+    .toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })
+    .toUpperCase();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="mx-auto max-w-6xl px-8 pb-24 pt-8">
+      <div className="animate-enter mb-[22px] flex items-end justify-between gap-4">
+        <div>
+          <h1 className="font-mono text-[11px] font-semibold uppercase tracking-[0.26em] text-dim">
+            Dashboard
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-1 font-mono text-[22px] font-semibold tracking-[0.02em] text-ink">
+            {dateUpper}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+
+      {loading ? (
+        <div className="py-20 text-center font-mono text-[12px] uppercase tracking-[0.1em] text-faint">
+          Loading…
         </div>
-      </main>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <MomentumBar logEntries={logEntries} applications={applications} dayRatings={dayRatings} />
+
+          <TodoList
+            todos={todos}
+            onAdd={addTodo}
+            onComplete={completeTodo}
+            onDelete={deleteTodo}
+          />
+
+          <section>
+            <div className="mb-2.5 flex items-center justify-between">
+              <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-dim">
+                Application Funnel
+              </h2>
+              <Link
+                href="/applications"
+                className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-dim transition-colors hover:text-ink"
+              >
+                View applications
+                <ArrowUpRight size={12} />
+              </Link>
+            </div>
+            <StatsCards applications={applications} />
+          </section>
+
+          <LedgerCard logEntries={logEntries} dayRatings={dayRatings} applications={applications} />
+
+          <DailyTimeChart entries={activity} />
+
+          <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <TodaySessions entries={activity} />
+            <TimeByPillarChart entries={activity} />
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -39,3 +39,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/app/generated/prisma
+
+# sqlite
+*.db
+*.db-journal
+
+# local dev log
+.dev-server.log
+
+# claude code — per-machine permissions and runtime locks, never shared
+.claude/settings.local.json
+.claude/*.lock
+
+# design handoff is committed as the extracted folder; the zip is a duplicate
+Dashboard animation directions.zip

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%}
+body{background:#0e0f12;color:#f4f4f5;font-family:Geist,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{scrollbar-width:thin;scrollbar-color:#2a2c33 transparent}
+a{color:inherit;text-decoration:none}
+a:hover{color:#fff}
+svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+@keyframes j-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes j-evt{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes j-pop{0%{transform:scale(.7)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes j-float{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}18%{opacity:1;transform:translate(-50%,-2px) scale(1.06)}100%{opacity:0;transform:translate(-50%,-44px) scale(1)}}
+@keyframes j-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes j-nowpulse{0%,100%{box-shadow:0 0 0 rgba(248,113,113,.5)}50%{box-shadow:0 0 12px rgba(248,113,113,.9)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
+</style>
+</helmet>
+<div style="display:flex;height:100vh;min-height:100vh;background:#0e0f12;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px)">
+
+  <aside style="display:flex;width:224px;flex-shrink:0;flex-direction:column;border-right:1px solid #22242b;background:#131417;padding:20px 12px">
+    <div style="margin-bottom:22px;padding:0 8px">
+      <p style="margin:0;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:#6b7080">Internship</p>
+      <p style="margin:2px 0 0;font:600 14px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;color:#f4f4f5">PLANNER</p>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:3px">
+      <a href="Dashboard Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>Dashboard</a>
+      <a href="Applications Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"></path></svg>Applications</a>
+      <a href="Networking Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Networking</a>
+      <a href="Ledger Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></svg>Ledger</a>
+      <a href="#" style="position:relative;display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:600 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:rgba(251,146,60,.12);color:#fdba74;box-shadow:inset 0 0 0 1px rgba(251,146,60,.4)"><span style="position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:2px;background:#fb923c;box-shadow:0 0 10px rgba(251,146,60,.8)"></span><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>Planner</a>
+      <a href="Review Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>Weekly Review</a>
+    </nav>
+    <div style="margin-top:auto;border:1px solid #22242b;border-radius:5px;background:#0f1013;padding:11px">
+      <p style="margin:0;font:400 9px 'Geist Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6b7080">This week</p>
+      <p style="margin:4px 0 0;display:flex;align-items:center;gap:6px;font:600 12px 'Geist Mono',ui-monospace,monospace;color:#22d3ee"><span style="width:6px;height:6px;border-radius:9999px;background:#22d3ee;box-shadow:0 0 8px #22d3ee;animation:j-blink calc(2s / var(--jspeed,1)) ease-in-out infinite"></span>{{ weekHours }}H SCHEDULED</p>
+    </div>
+  </aside>
+
+  <main style="min-width:0;flex:1;overflow-y:auto">
+    <div style="margin:0 auto;max-width:1200px;padding:32px 32px 64px">
+
+      <div style="margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both">
+        <div>
+          <h1 style="margin:0;font:600 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.26em;text-transform:uppercase;color:#6b7080">Planner</h1>
+          <p style="margin:4px 0 0;font:600 22px 'Geist Mono',ui-monospace,monospace;color:#f4f4f5">{{ rangeLabel }}</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button style="display:inline-flex;align-items:center;gap:7px;border:1px solid #2a2c33;border-radius:4px;background:#131417;color:#8b90a0;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 13px;cursor:pointer;transition:border-color .16s,color .16s,transform .14s cubic-bezier(.34,1.56,.64,1)" style-hover="border-color:#4b5060;color:#f4f4f5;transform:translateY(-1px)"><svg class="ic" width="13" height="13" viewBox="0 0 24 24"><rect width="18" height="6" x="3" y="4" rx="1"></rect><rect width="18" height="6" x="3" y="14" rx="1"></rect></svg>Task block</button>
+          <button onClick="{{ addEvent }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid #fb923c;border-radius:4px;background:rgba(251,146,60,.14);color:#fdba74;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;padding:9px 14px;cursor:pointer;transition:background .16s,box-shadow .16s,transform .14s cubic-bezier(.34,1.56,.64,1)" style-hover="background:rgba(251,146,60,.24);box-shadow:0 0 18px rgba(251,146,60,.3);transform:translateY(-1px)" style-active="transform:scale(.98)"><svg class="ic" width="13" height="13" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add event</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.05s">
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{ legend }}" as="c" hint-placeholder-count="5">
+            <button onClick="{{ c.toggle }}" style="display:flex;align-items:center;gap:7px;border:1px solid {{ c.border }};border-radius:9999px;background:{{ c.bg }};color:{{ c.fg }};font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:border-color .16s,background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="transform:translateY(-1px)"><span style="width:7px;height:7px;border-radius:1px;background:{{ c.dot }};box-shadow:{{ c.glow }};transition:background .2s,box-shadow .2s"></span>{{ c.name }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="display:flex;align-items:center;border:1px solid #2a2c33;border-radius:4px;background:#131417;overflow:hidden">
+            <button onClick="{{ prev }}" style="border:0;background:none;cursor:pointer;color:#8b90a0;padding:8px 10px;display:flex;transition:background .16s,color .16s" style-hover="background:#1c1e24;color:#f4f4f5"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+            <button onClick="{{ goToday }}" style="border-left:1px solid #2a2c33;border-right:1px solid #2a2c33;border-top:0;border-bottom:0;background:none;cursor:pointer;color:#8b90a0;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 12px;transition:background .16s,color .16s" style-hover="background:#1c1e24;color:#f4f4f5">Today</button>
+            <button onClick="{{ next }}" style="border:0;background:none;cursor:pointer;color:#8b90a0;padding:8px 10px;display:flex;transition:background .16s,color .16s" style-hover="background:#1c1e24;color:#f4f4f5"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+          </div>
+          <div style="display:inline-flex;border:1px solid #2a2c33;border-radius:4px;background:#131417;padding:2px">
+            <button onClick="{{ setDay }}" style="border:0;cursor:pointer;border-radius:3px;padding:7px 12px;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;transition:background .2s,color .2s;background:{{ dayBg }};color:{{ dayFg }}">Day</button>
+            <button onClick="{{ setWeek }}" style="border:0;cursor:pointer;border-radius:3px;padding:7px 12px;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;transition:background .2s,color .2s;background:{{ weekBg }};color:{{ weekFg }}">Week</button>
+            <button onClick="{{ setMonth }}" style="border:0;cursor:pointer;border-radius:3px;padding:7px 12px;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;transition:background .2s,color .2s;background:{{ monthBg }};color:{{ monthFg }}">Month</button>
+          </div>
+        </div>
+      </div>
+
+      <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ true }}">
+        <div style="border:1px solid #2a2c33;border-radius:6px;background:#131417;overflow:hidden;animation:j-enter calc(.55s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.1s">
+          <div style="display:flex;border-bottom:1px solid #22242b;background:#191b20">
+            <div style="width:56px;flex-shrink:0"></div>
+            <sc-for list="{{ columns }}" as="d" hint-placeholder-count="7">
+              <div style="flex:1;border-left:1px solid #1c1e24;padding:9px 6px;text-align:center">
+                <p style="margin:0;font:500 9px 'Geist Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6b7080">{{ d.dow }}</p>
+                <p style="margin:4px auto 0;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:3px;font:600 13px 'Geist Mono',ui-monospace,monospace;background:{{ d.badgeBg }};color:{{ d.badgeFg }};box-shadow:{{ d.badgeGlow }}">{{ d.dom }}</p>
+              </div>
+            </sc-for>
+          </div>
+          <div style="max-height:600px;overflow-y:auto">
+            <div style="display:flex">
+              <div style="width:56px;flex-shrink:0;padding-top:0">
+                <sc-for list="{{ hourLabels }}" as="h" hint-placeholder-count="24">
+                  <div style="height:48px;position:relative;top:-7px;padding-right:9px;text-align:right;font:400 10px 'Geist Mono',ui-monospace,monospace;color:#4b5060">{{ h.label }}</div>
+                </sc-for>
+              </div>
+              <sc-for list="{{ columns }}" as="d" hint-placeholder-count="7">
+                <div onPointerMove="{{ d.hover }}" onPointerLeave="{{ d.leave }}" onClick="{{ d.click }}" style="position:relative;flex:1;height:1152px;border-left:1px solid #1c1e24;cursor:crosshair;background-image:repeating-linear-gradient(180deg,#1c1e24 0 1px,transparent 1px 48px),repeating-linear-gradient(180deg,rgba(28,30,36,.55) 0 1px,transparent 1px 24px)">
+                  <sc-if value="{{ d.showGhost }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;left:3px;right:3px;height:22px;border:1px dashed rgba(251,146,60,.6);border-radius:3px;background:rgba(251,146,60,.08);pointer-events:none;top:{{ d.ghostTop }}px">
+                      <span style="position:absolute;left:5px;top:3px;font:500 9px 'Geist Mono',ui-monospace,monospace;color:#fdba74">{{ d.ghostLabel }}</span>
+                    </div>
+                  </sc-if>
+                  <sc-for list="{{ d.events }}" as="e" hint-placeholder-count="3">
+                    <div onPointerDown="{{ e.down }}" onPointerMove="{{ e.move }}" onPointerUp="{{ e.up }}" style="position:absolute;overflow:hidden;border-radius:4px;padding:4px 6px;font:500 11px Geist,system-ui,sans-serif;color:#f4f4f5;cursor:grab;touch-action:none;user-select:none;transition:box-shadow .18s,filter .18s;animation:j-evt calc(.45s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:{{ e.delay }};top:{{ e.top }}px;height:{{ e.height }}px;left:{{ e.left }};width:{{ e.width }};background:{{ e.bg }};border-left:3px solid {{ e.color }};box-shadow:{{ e.shadow }};z-index:{{ e.z }};filter:{{ e.filter }}" style-hover="filter:brightness(1.25)">
+                      <span style="pointer-events:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ e.title }}</span>
+                      <span style="pointer-events:none;display:block;font:400 10px 'Geist Mono',ui-monospace,monospace;color:#c7cad2;margin-top:1px">{{ e.timeLabel }}</span>
+                      <span onPointerDown="{{ e.resizeDown }}" style="position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize;display:flex;align-items:center;justify-content:center">
+                        <span style="width:18px;height:2px;border-radius:2px;background:rgba(255,255,255,.35)"></span>
+                      </span>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ d.isToday }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;left:0;right:0;z-index:20;display:flex;align-items:center;pointer-events:none;top:{{ nowTop }}px">
+                      <span style="margin-left:-4px;width:8px;height:8px;flex-shrink:0;border-radius:9999px;background:#f87171;animation:j-nowpulse calc(2.4s / var(--jspeed,1)) ease-in-out infinite"></span>
+                      <span style="height:1px;flex:1;background:#f87171;opacity:.8"></span>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isMonth }}" hint-placeholder-val="{{ false }}">
+        <div style="border:1px solid #2a2c33;border-radius:6px;background:#131417;overflow:hidden;animation:j-enter calc(.55s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.1s">
+          <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #22242b;background:#191b20">
+            <sc-for list="{{ dowLabels }}" as="d" hint-placeholder-count="7">
+              <p style="margin:0;padding:9px 10px;font:500 9px 'Geist Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6b7080">{{ d.label }}</p>
+            </sc-for>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr))">
+            <sc-for list="{{ monthCells }}" as="c" hint-placeholder-count="35">
+              <div style="min-height:104px;border-right:1px solid #1c1e24;border-bottom:1px solid #1c1e24;padding:8px;transition:background .16s;animation:j-evt calc(.4s / var(--jspeed,1)) ease both;animation-delay:{{ c.delay }};background:{{ c.bg }}" style-hover="background:#191b20">
+                <p style="margin:0 0 6px;font:600 11px 'Geist Mono',ui-monospace,monospace;color:{{ c.numColor }}">{{ c.dom }}</p>
+                <div style="display:flex;flex-direction:column;gap:3px">
+                  <sc-for list="{{ c.events }}" as="e" hint-placeholder-count="0">
+                    <span style="display:flex;align-items:center;gap:5px;border-radius:3px;padding:2px 5px;font:400 10px Geist,system-ui,sans-serif;color:#c7cad2;background:{{ e.bg }};transition:transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="transform:translateX(2px)"><span style="width:4px;height:4px;border-radius:1px;flex-shrink:0;background:{{ e.color }}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ e.title }}</span></span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-for list="{{ fx }}" as="f" hint-placeholder-count="0">
+        <span style="position:fixed;left:50%;bottom:88px;z-index:30;font:600 15px 'Geist Mono',ui-monospace,monospace;letter-spacing:.06em;color:#fcd34d;text-shadow:0 0 16px rgba(252,211,77,.7);pointer-events:none;white-space:nowrap;animation:j-float calc(1.25s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) forwards">{{ f.label }}</span>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;motionSpeed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.4,&quot;max&quot;:2,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+const HH = 48, SNAP = 15, MINDUR = 15;
+const CATS = [
+  { id: "study", name: "Study", color: "#6366f1" },
+  { id: "research", name: "Research", color: "#0ea5e9" },
+  { id: "prep", name: "Internship Prep", color: "#f59e0b" },
+  { id: "apps", name: "Applications", color: "#ec4899" },
+  { id: "personal", name: "Personal", color: "#10b981" },
+];
+
+const EVENTS = [
+  { id: 1, day: 1, start: 540, end: 630, title: "Systems reading — CS 162", cat: "study" },
+  { id: 2, day: 1, start: 810, end: 900, title: "Lab sync with Priya", cat: "research" },
+  { id: 3, day: 1, start: 960, end: 1050, title: "Send 5 applications", cat: "apps" },
+  { id: 4, day: 2, start: 570, end: 690, title: "LeetCode graphs", cat: "prep" },
+  { id: 5, day: 2, start: 780, end: 870, title: "Office hours", cat: "study" },
+  { id: 6, day: 2, start: 1140, end: 1230, title: "Gym", cat: "personal" },
+  { id: 7, day: 3, start: 600, end: 720, title: "Allocator project", cat: "study" },
+  { id: 8, day: 3, start: 870, end: 930, title: "Ramp mock interview", cat: "prep" },
+  { id: 9, day: 3, start: 960, end: 1020, title: "Coffee chat — Datadog", cat: "apps" },
+  { id: 10, day: 4, start: 540, end: 660, title: "Paper replication", cat: "research" },
+  { id: 11, day: 4, start: 780, end: 900, title: "Behavioral prep", cat: "prep" },
+  { id: 12, day: 5, start: 600, end: 690, title: "Stripe final round", cat: "prep" },
+  { id: 13, day: 5, start: 840, end: 960, title: "Study group", cat: "study" },
+  { id: 14, day: 6, start: 660, end: 780, title: "Side project", cat: "personal" },
+  { id: 15, day: 0, start: 900, end: 990, title: "Weekly review", cat: "personal" },
+];
+
+function toLabel(min) {
+  let h = Math.floor(min / 60), m = min % 60;
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 === 0 ? 12 : h % 12;
+  return h + (m === 0 ? "" : ":" + String(m).padStart(2, "0")) + " " + ap;
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+class Component extends DCLogic {
+  state = {
+    view: "week",
+    offset: 0,
+    events: EVENTS.map((e) => ({ ...e })),
+    off: {},
+    drag: null,
+    hover: null,
+    fx: [],
+    seq: 0,
+    now: new Date(),
+  };
+
+  componentDidMount() {
+    this.sync();
+    this.tick = setInterval(() => this.setState({ now: new Date() }), 60000);
+  }
+  componentDidUpdate() { this.sync(); }
+  componentWillUnmount() { clearInterval(this.tick); }
+  sync() { document.documentElement.style.setProperty("--jspeed", String(this.props.motionSpeed ?? 1)); }
+
+  spawnFx(label) {
+    const id = "fx" + this.state.seq;
+    this.setState((s) => ({ seq: s.seq + 1, fx: s.fx.concat([{ id, label }]) }));
+    setTimeout(() => this.setState((s) => ({ fx: s.fx.filter((f) => f.id !== id) })), 1350);
+  }
+
+  weekStart() {
+    const d = new Date(this.state.now);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - d.getDay() + this.state.offset * 7);
+    return d;
+  }
+
+  beginDrag(e, mode, ev) {
+    e.stopPropagation();
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    this.setState({ drag: { id: ev.id, mode, pid: e.pointerId, y0: e.clientY, s0: ev.start, e0: ev.end, start: ev.start, end: ev.end, moved: false } });
+  }
+
+  dragMove = (e) => {
+    const d = this.state.drag;
+    if (!d || e.pointerId !== d.pid) return;
+    const dy = e.clientY - d.y0;
+    const dm = Math.round(dy / (HH / 60) / SNAP) * SNAP;
+    let start = d.s0, end = d.e0;
+    if (d.mode === "move") {
+      start = clamp(d.s0 + dm, 0, 1440 - (d.e0 - d.s0));
+      end = start + (d.e0 - d.s0);
+    } else {
+      end = clamp(d.e0 + dm, d.s0 + MINDUR, 1440);
+    }
+    this.setState({ drag: { ...d, start, end, moved: d.moved || Math.abs(dy) > 3 } });
+  };
+
+  dragEnd = (e) => {
+    const d = this.state.drag;
+    if (!d || e.pointerId !== d.pid) return;
+    if (d.moved && (d.start !== d.s0 || d.end !== d.e0)) {
+      this.setState((s) => ({ events: s.events.map((ev) => (ev.id === d.id ? { ...ev, start: d.start, end: d.end } : ev)) }));
+      this.spawnFx(toLabel(d.start) + " → " + toLabel(d.end));
+    }
+    this.setState({ drag: null });
+  };
+
+  addEvent = () => {
+    const id = Math.max(0, ...this.state.events.map((e) => e.id)) + 1;
+    const day = this.state.view === "day" ? this.state.now.getDay() : 3;
+    this.setState((s) => ({ events: s.events.concat([{ id, day, start: 1020, end: 1080, title: "New event", cat: "study" }]) }));
+    this.spawnFx("+1 EVENT");
+  };
+
+  layout(list) {
+    const sorted = list.slice().sort((a, b) => a.start - b.start);
+    const groups = [];
+    sorted.forEach((ev) => {
+      const g = groups.find((gr) => gr.some((x) => x.start < ev.end && ev.start < x.end));
+      if (g) g.push(ev); else groups.push([ev]);
+    });
+    const placed = [];
+    groups.forEach((g) => g.forEach((ev, i) => placed.push({ ev, col: i, cols: g.length })));
+    return placed;
+  }
+
+  renderVals() {
+    const s = this.state;
+    const ws = this.weekStart();
+    const drag = s.drag;
+    const activeCats = CATS.filter((c) => !s.off[c.id]).map((c) => c.id);
+    const visible = s.events.filter((e) => activeCats.indexOf(e.cat) >= 0);
+    const todayDow = new Date().getDay();
+    const isThisWeek = s.offset === 0;
+    const dayCount = s.view === "day" ? 1 : 7;
+    const baseDay = s.view === "day" ? todayDow : 0;
+
+    const columns = Array.from({ length: dayCount }, (_, i) => {
+      const dow = baseDay + i;
+      const date = new Date(ws);
+      date.setDate(ws.getDate() + dow);
+      const dayEvents = this.layout(visible.filter((e) => e.day === dow));
+      const isToday = isThisWeek && dow === todayDow;
+      const hv = s.hover && s.hover.day === dow ? s.hover.min : null;
+      return {
+        dow: date.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(),
+        dom: date.getDate(),
+        isToday,
+        badgeBg: isToday ? "#fb923c" : "transparent",
+        badgeFg: isToday ? "#131417" : "#c7cad2",
+        badgeGlow: isToday ? "0 0 14px rgba(251,146,60,.55)" : "none",
+        showGhost: hv !== null && !drag,
+        ghostTop: hv === null ? 0 : (hv / 60) * HH,
+        ghostLabel: hv === null ? "" : toLabel(hv),
+        hover: (e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const min = clamp(Math.round((e.clientY - rect.top) / (HH / 60) / SNAP) * SNAP, 0, 1440 - SNAP);
+          this.setState({ hover: { day: dow, min } });
+        },
+        leave: () => this.setState({ hover: null }),
+        click: () => {
+          if (!s.hover) return;
+          const id = Math.max(0, ...s.events.map((e) => e.id)) + 1;
+          const start = s.hover.min;
+          this.setState((st) => ({ events: st.events.concat([{ id, day: dow, start, end: Math.min(1440, start + 60), title: "New event", cat: "study" }]) }));
+          this.spawnFx("+ " + toLabel(start));
+        },
+        events: dayEvents.map(({ ev, col, cols }, idx) => {
+          const cat = CATS.find((c) => c.id === ev.cat);
+          const dragging = drag && drag.id === ev.id;
+          const start = dragging ? drag.start : ev.start;
+          const end = dragging ? drag.end : ev.end;
+          return {
+            title: ev.title,
+            timeLabel: toLabel(start) + " – " + toLabel(end),
+            top: (start / 60) * HH + 1,
+            height: ((end - start) / 60) * HH - 2,
+            left: "calc(" + (col / cols) * 100 + "% + 2px)",
+            width: "calc(" + (1 / cols) * 100 + "% - 4px)",
+            bg: cat.color + "2b",
+            color: cat.color,
+            shadow: dragging ? "0 12px 28px -8px rgba(0,0,0,.8), 0 0 0 1px " + cat.color : "0 1px 2px rgba(0,0,0,.4)",
+            filter: dragging ? "brightness(1.35)" : "none",
+            z: dragging ? 30 : 10,
+            delay: Math.min(idx, 6) * 40 + "ms",
+            down: (e) => this.beginDrag(e, "move", ev),
+            move: this.dragMove,
+            up: this.dragEnd,
+            resizeDown: (e) => this.beginDrag(e, "resize", ev),
+          };
+        }),
+      };
+    });
+
+    const monthAnchor = new Date(s.now.getFullYear(), s.now.getMonth() + s.offset, 1);
+    const gridStart = new Date(monthAnchor);
+    gridStart.setDate(1 - monthAnchor.getDay());
+    const monthCells = Array.from({ length: 35 }, (_, i) => {
+      const d = new Date(gridStart);
+      d.setDate(gridStart.getDate() + i);
+      const inMonth = d.getMonth() === monthAnchor.getMonth();
+      const isToday = d.toDateString() === new Date().toDateString();
+      return {
+        dom: d.getDate(),
+        delay: Math.min(i, 20) * 12 + "ms",
+        bg: isToday ? "rgba(251,146,60,.08)" : inMonth ? "transparent" : "#101115",
+        numColor: isToday ? "#fdba74" : inMonth ? "#c7cad2" : "#3f4250",
+        events: (inMonth ? visible.filter((e) => e.day === d.getDay()) : []).slice(0, 3).map((e) => {
+          const cat = CATS.find((c) => c.id === e.cat);
+          return { title: e.title, color: cat.color, bg: cat.color + "1a" };
+        }),
+      };
+    });
+
+    const rangeLabel = (() => {
+      if (s.view === "day") {
+        const d = new Date(ws); d.setDate(ws.getDate() + todayDow);
+        return d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
+      }
+      if (s.view === "month") return monthAnchor.toLocaleDateString(undefined, { month: "long", year: "numeric" }).toUpperCase();
+      const end = new Date(ws); end.setDate(ws.getDate() + 6);
+      const same = ws.getMonth() === end.getMonth();
+      const a = ws.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      const b = end.toLocaleDateString(undefined, same ? { day: "numeric" } : { month: "short", day: "numeric" });
+      return (a + " – " + b).toUpperCase();
+    })();
+
+    const now = new Date();
+
+    return {
+      rangeLabel,
+      isGrid: s.view !== "month",
+      isMonth: s.view === "month",
+      columns,
+      hourLabels: Array.from({ length: 24 }, (_, h) => ({ label: h === 0 ? "" : toLabel(h * 60) })),
+      dowLabels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => ({ label: d })),
+      monthCells,
+      nowTop: ((now.getHours() * 60 + now.getMinutes()) / 60) * HH,
+      weekHours: Math.round(visible.reduce((a, e) => a + (e.end - e.start), 0) / 60 * 10) / 10,
+
+      legend: CATS.map((c) => {
+        const active = !s.off[c.id];
+        return {
+          name: c.name,
+          dot: active ? c.color : "#3f4250",
+          glow: active ? "0 0 8px " + c.color : "none",
+          border: active ? "#2a2c33" : "transparent",
+          bg: active ? "#131417" : "#0f1013",
+          fg: active ? "#c7cad2" : "#4b5060",
+          toggle: () => this.setState((st) => ({ off: { ...st.off, [c.id]: !st.off[c.id] } })),
+        };
+      }),
+
+      dayBg: s.view === "day" ? "#fb923c" : "transparent",
+      dayFg: s.view === "day" ? "#131417" : "#8b90a0",
+      weekBg: s.view === "week" ? "#fb923c" : "transparent",
+      weekFg: s.view === "week" ? "#131417" : "#8b90a0",
+      monthBg: s.view === "month" ? "#fb923c" : "transparent",
+      monthFg: s.view === "month" ? "#131417" : "#8b90a0",
+      setDay: () => this.setState({ view: "day" }),
+      setWeek: () => this.setState({ view: "week" }),
+      setMonth: () => this.setState({ view: "month" }),
+      prev: () => this.setState((st) => ({ offset: st.offset - 1 })),
+      next: () => this.setState((st) => ({ offset: st.offset + 1 })),
+      goToday: () => this.setState({ offset: 0 }),
+      addEvent: this.addEvent,
+      fx: s.fx,
+    };
+  }
+}
+</script>
+</body>
+</html>

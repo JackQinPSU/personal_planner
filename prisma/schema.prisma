@@ -1,0 +1,202 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum ApplicationStatus {
+  APPLIED
+  OA
+  ROUND1
+  ROUND2
+  FINAL
+  OFFER
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  GHOSTED
+}
+
+// Drives how much networking research an application receives.
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+// Lifecycle of a networking candidate, reviewed by the user. Nothing is ever
+// contacted automatically — every transition past PENDING is a human action.
+enum CandidateStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CONTACTED
+  REPLIED
+  BLOCKED
+}
+
+// Stage an application reached before being rejected (or withdrawn/ghosted),
+// used to branch the Sankey diagram from the right node.
+enum PipelineStage {
+  APPLIED
+  OA
+  ROUND1
+  ROUND2
+  FINAL
+}
+
+model Application {
+  id                String            @id @default(cuid())
+  company           String
+  role              String
+  location          String?
+  url               String?
+  notes             String?
+  jobDescription    String?
+  season            String?
+  appliedDate       DateTime
+  status            ApplicationStatus @default(APPLIED)
+  rejectedAtStage   PipelineStage?
+  priority          Priority          @default(MEDIUM)
+  networkingEnabled Boolean           @default(true)
+  candidates        Candidate[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+// A person the networking pipeline surfaced for a specific application.
+// Every factual field is backed by public source URLs (stored in `sources`
+// and per-claim in `similarities`); unsourced claims are dropped upstream.
+model Candidate {
+  id              String          @id @default(cuid())
+  applicationId   String
+  application     Application     @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  name            String
+  currentRole     String?
+  currentCompany  String?
+  contactCategory String // recruiter | alumnus | engineer | hiring_manager | recent_intern | other
+  summary         String?
+  relevanceReason String?
+  similarities    String          @default("[]") // JSON: [{ claim, sourceUrl }]
+  sources         String          @default("[]") // JSON: string[]
+  publicEmail     String?
+  confidence      Float           @default(0)
+  score           Int             @default(0)
+  scoreReason     String?
+  linkedinNote    String?
+  followUp        String?
+  coldEmail       String?
+  status          CandidateStatus @default(PENDING)
+  contactedAt     DateTime?
+  repliedAt       DateTime?
+  identityKey     String // normalized "name|company" for dedup + do-not-suggest
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([applicationId])
+  @@index([identityKey])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String
+  createdAt DateTime @default(now())
+  events    Event[]
+}
+
+model Event {
+  id         String    @id @default(cuid())
+  title      String
+  notes      String?
+  categoryId String
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  startDate  DateTime
+  endDate    DateTime
+  startTime  String?
+  endTime    String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+enum DayRatingValue {
+  ROUGH
+  OK
+  GOOD
+}
+
+// The 5 career pillars: push 1-2 deeply each day, maintain the rest.
+enum Pillar {
+  FUNDAMENTALS
+  INTERVIEW_PREP
+  APPLICATIONS
+  EXPERIENCE
+  NETWORKING
+}
+
+enum Intensity {
+  PUSH
+  MAINTAIN
+}
+
+model LogEntry {
+  id              String    @id @default(cuid())
+  date            DateTime
+  pillar          Pillar
+  intensity       Intensity
+  task            String
+  durationMinutes Int
+  output          String?
+  createdAt       DateTime  @default(now())
+}
+
+model DayRating {
+  id     String         @id @default(cuid())
+  date   DateTime       @unique
+  rating DayRatingValue
+  note   String?
+}
+
+// The day's intention, chosen before logging: which pillar(s) to push
+// deeply vs. simply maintain today.
+model DailyPlan {
+  id                 String   @id @default(cuid())
+  date               DateTime @unique
+  primaryPillar      Pillar?
+  secondaryPillar    Pillar?
+  maintenancePillars String   @default("[]") // JSON-encoded Pillar[]; SQLite has no array type
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+// A standalone checklist item on the dashboard. Completing one hides it from
+// the board rather than deleting it, so the row survives for later analysis.
+model Todo {
+  id          String    @id @default(cuid())
+  text        String
+  pillar      Pillar?
+  done        Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([done])
+}
+
+model WeeklyReview {
+  id                String   @id @default(cuid())
+  weekStart         DateTime @unique
+  mostPushedPillar  Pillar?
+  neglectedPillar   Pillar?
+  accomplishments   String?
+  bottleneck        String?
+  nextWeekPrimary   Pillar?
+  nextWeekSecondary Pillar?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}

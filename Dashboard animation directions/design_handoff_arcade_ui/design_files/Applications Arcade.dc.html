@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%}
+body{background:#0e0f12;color:#f4f4f5;font-family:Geist,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{scrollbar-width:thin;scrollbar-color:#2a2c33 transparent}
+a{color:inherit;text-decoration:none}
+a:hover{color:#fff}
+svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+@keyframes j-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes j-row{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes j-pop{0%{transform:scale(.7)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes j-float{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}18%{opacity:1;transform:translate(-50%,-2px) scale(1.06)}100%{opacity:0;transform:translate(-50%,-44px) scale(1)}}
+@keyframes j-banner{0%{opacity:0;transform:translateY(10px) scale(.94)}20%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes j-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes j-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes j-glowrow{0%{background:rgba(251,146,60,.22)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}}
+</style>
+</helmet>
+<div style="display:flex;height:100vh;min-height:100vh;background:#0e0f12;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px)">
+
+  <aside style="display:flex;width:224px;flex-shrink:0;flex-direction:column;border-right:1px solid #22242b;background:#131417;padding:20px 12px">
+    <div style="margin-bottom:22px;padding:0 8px">
+      <p style="margin:0;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:#6b7080">Internship</p>
+      <p style="margin:2px 0 0;font:600 14px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;color:#f4f4f5">PLANNER</p>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:3px">
+      <a href="Dashboard Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>Dashboard</a>
+      <a href="#" style="position:relative;display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:600 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;background:rgba(251,146,60,.12);color:#fdba74;box-shadow:inset 0 0 0 1px rgba(251,146,60,.4)"><span style="position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:2px;background:#fb923c;box-shadow:0 0 10px rgba(251,146,60,.8)"></span><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"></path></svg>Applications</a>
+      <a href="Networking Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>Networking</a>
+      <a href="Ledger Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></svg>Ledger</a>
+      <a href="Planner Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>Planner</a>
+      <a href="Review Arcade.dc.html" style="display:flex;align-items:center;gap:10px;border-radius:4px;padding:9px 10px;font:500 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8b90a0;transition:background .16s,color .16s,transform .16s cubic-bezier(.34,1.56,.64,1)" style-hover="background:#1c1e24;color:#f4f4f5;transform:translateX(2px)"><svg class="ic" width="15" height="15" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>Weekly Review</a>
+    </nav>
+    <div style="margin-top:auto;border:1px solid #22242b;border-radius:5px;background:#0f1013;padding:11px">
+      <p style="margin:0;font:400 9px 'Geist Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6b7080">Pipeline</p>
+      <p style="margin:4px 0 0;display:flex;align-items:center;gap:6px;font:600 12px 'Geist Mono',ui-monospace,monospace;color:#4ade80"><span style="width:6px;height:6px;border-radius:9999px;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:j-blink calc(2s / var(--jspeed,1)) ease-in-out infinite"></span>{{ activeCount }} ACTIVE</p>
+    </div>
+  </aside>
+
+  <main style="min-width:0;flex:1;overflow-y:auto">
+    <div style="margin:0 auto;max-width:1152px;padding:32px 32px 64px">
+
+      <div style="margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both">
+        <div>
+          <h1 style="margin:0;font:600 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.26em;text-transform:uppercase;color:#6b7080">Applications</h1>
+          <p style="margin:4px 0 0;font:600 22px 'Geist Mono',ui-monospace,monospace;color:#f4f4f5">{{ rowCount }} TRACKED</p>
+          <p style="margin:4px 0 0;font:400 12px Geist,system-ui,sans-serif;color:#6b7080">Track every internship application through the pipeline.</p>
+        </div>
+        <button onClick="{{ addApp }}" style="display:inline-flex;align-items:center;gap:8px;border:1px solid #fb923c;border-radius:4px;background:rgba(251,146,60,.14);color:#fdba74;font:600 11px 'Geist Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;padding:11px 16px;cursor:pointer;transition:background .16s,box-shadow .16s,transform .14s cubic-bezier(.34,1.56,.64,1)" style-hover="background:rgba(251,146,60,.24);box-shadow:0 0 20px rgba(251,146,60,.3);transform:translateY(-1px)" style-active="transform:scale(.98)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Add application</button>
+      </div>
+
+      <div style="margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;animation:j-enter calc(.5s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.06s">
+        <div style="display:inline-flex;border:1px solid #2a2c33;border-radius:4px;background:#131417;padding:2px">
+          <button onClick="{{ showTable }}" style="display:flex;align-items:center;gap:6px;border:0;cursor:pointer;border-radius:3px;padding:7px 12px;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;transition:background .2s,color .2s;background:{{ tableBg }};color:{{ tableFg }}"><svg class="ic" width="13" height="13" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"></path></svg>Table</button>
+          <button onClick="{{ showSankey }}" style="display:flex;align-items:center;gap:6px;border:0;cursor:pointer;border-radius:3px;padding:7px 12px;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;transition:background .2s,color .2s;background:{{ sankeyBg }};color:{{ sankeyFg }}"><svg class="ic" width="13" height="13" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 1.3 0 1.9-.5 2.5-1"></path><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 1.3 0 1.9-.5 2.5-1"></path><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 1.3 0 1.9-.5 2.5-1"></path></svg>Flow</button>
+        </div>
+        <sc-if value="{{ isTable }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+            <sc-for list="{{ statusFilters }}" as="f" hint-placeholder-count="6">
+              <button onClick="{{ f.pick }}" style="border:1px solid {{ f.border }};border-radius:4px;background:{{ f.bg }};color:{{ f.fg }};font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;cursor:pointer;transition:border-color .16s,color .16s,background .16s">{{ f.label }}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ isTable }}" hint-placeholder-val="{{ true }}">
+        <div style="border:1px solid #2a2c33;border-radius:6px;background:#131417;overflow:hidden;animation:j-enter calc(.55s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:.1s">
+          <div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid #22242b;background:#191b20;padding:10px 14px;font:600 9px 'Geist Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6b7080">
+            <button onClick="{{ sortCompany }}" style="width:150px;flex-shrink:0;display:flex;align-items:center;gap:5px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:{{ companySortFg }};transition:color .16s">Company{{ companySortIcon }}</button>
+            <button onClick="{{ sortRole }}" style="flex:1;min-width:0;display:flex;align-items:center;gap:5px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:{{ roleSortFg }};transition:color .16s">Role{{ roleSortIcon }}</button>
+            <span style="width:104px;flex-shrink:0">Location</span>
+            <span style="width:78px;flex-shrink:0">Season</span>
+            <button onClick="{{ sortDate }}" style="width:92px;flex-shrink:0;display:flex;align-items:center;gap:5px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:{{ dateSortFg }};transition:color .16s">Applied{{ dateSortIcon }}</button>
+            <button onClick="{{ sortStatus }}" style="width:126px;flex-shrink:0;display:flex;align-items:center;gap:5px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:{{ statusSortFg }};transition:color .16s">Status{{ statusSortIcon }}</button>
+            <span style="width:66px;flex-shrink:0">Prio</span>
+            <span style="width:52px;flex-shrink:0;text-align:right">·</span>
+          </div>
+          <div>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+              <div style="position:relative;display:flex;align-items:center;gap:12px;border-bottom:1px solid #1c1e24;padding:9px 14px;font:400 13px Geist,system-ui,sans-serif;transition:background .16s;animation:j-row calc(.4s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both;animation-delay:{{ r.delay }}" style-hover="background:#191b20">
+                <span style="width:150px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:#f4f4f5">{{ r.company }}</span>
+                <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c7cad2">{{ r.role }}</span>
+                <span style="width:104px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#8b90a0">{{ r.location }}</span>
+                <span style="width:78px;flex-shrink:0;font:400 11px 'Geist Mono',ui-monospace,monospace;color:#8b90a0">{{ r.season }}</span>
+                <span style="width:92px;flex-shrink:0;font:400 11px 'Geist Mono',ui-monospace,monospace;color:#8b90a0">{{ r.applied }}</span>
+                <span style="width:126px;flex-shrink:0">
+                  <button onClick="{{ r.advance }}" title="Advance to next stage" style="display:inline-flex;align-items:center;gap:5px;border:1px solid {{ r.statusBorder }};border-radius:4px;background:{{ r.statusBg }};color:{{ r.statusColor }};font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;cursor:pointer;transition:transform .16s cubic-bezier(.34,1.56,.64,1),box-shadow .16s;animation:j-pop calc(.4s / var(--jspeed,1)) cubic-bezier(.34,1.56,.64,1)" style-hover="transform:translateY(-1px);box-shadow:0 0 14px {{ r.statusBorder }}" key="{{ r.statusKey }}"><span style="width:5px;height:5px;border-radius:1px;background:{{ r.statusColor }};box-shadow:0 0 7px {{ r.statusColor }}"></span>{{ r.statusLabel }}</button>
+                </span>
+                <span style="width:66px;flex-shrink:0;font:500 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:{{ r.prioColor }}">{{ r.priority }}</span>
+                <span style="width:52px;flex-shrink:0;display:flex;justify-content:flex-end;gap:8px">
+                  <a href="Networking Arcade.dc.html" title="Find people" style="color:#4b5060;transition:color .16s,transform .16s" style-hover="color:#22d3ee;transform:translateY(-1px)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg></a>
+                  <button onClick="{{ r.remove }}" title="Delete" style="border:0;background:none;padding:0;cursor:pointer;color:#3f4250;transition:color .16s,transform .16s" style-hover="color:#f87171;transform:translateY(-1px)"><svg class="ic" width="14" height="14" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                </span>
+                <sc-if value="{{ r.justMoved }}" hint-placeholder-val="{{ false }}">
+                  <span style="position:absolute;inset:0;pointer-events:none;animation:j-glowrow calc(.9s / var(--jspeed,1)) ease-out forwards"></span>
+                </sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+              <p style="margin:0;padding:56px 0;text-align:center;font:400 12px 'Geist Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#4b5060">No applications match this filter</p>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSankey }}" hint-placeholder-val="{{ false }}">
+        <div style="border:1px solid #2a2c33;border-radius:6px;background:#131417;padding:20px;animation:j-enter calc(.55s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) both">
+          <p style="margin:0 0 14px;font:600 10px 'Geist Mono',ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:#6b7080">Pipeline flow · {{ rowCount }} applications</p>
+          {{ flow }}
+        </div>
+      </sc-if>
+
+      <sc-for list="{{ fx }}" as="f" hint-placeholder-count="0">
+        <span style="position:fixed;left:50%;bottom:96px;z-index:30;font:600 16px 'Geist Mono',ui-monospace,monospace;letter-spacing:.08em;color:#fcd34d;text-shadow:0 0 16px rgba(252,211,77,.75);pointer-events:none;white-space:nowrap;animation:j-float calc(1.3s / var(--jspeed,1)) cubic-bezier(.16,1,.3,1) forwards">{{ f.label }}</span>
+      </sc-for>
+      <sc-if value="{{ offerFlash }}" hint-placeholder-val="{{ false }}">
+        <span style="position:fixed;inset:0;pointer-events:none;z-index:25;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(74,222,128,.16),transparent 60%);animation:j-banner calc(1.8s / var(--jspeed,1)) ease-out forwards">
+          <span style="font:600 30px 'Geist Mono',ui-monospace,monospace;letter-spacing:.2em;color:#4ade80;text-shadow:0 0 30px rgba(74,222,128,.8)">OFFER</span>
+        </span>
+      </sc-if>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;motionSpeed&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.4,&quot;max&quot;:2,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+const STATUS = {
+  APPLIED: { label: "Applied", color: "#a1a1aa", border: "#3f4250", bg: "#0f1013" },
+  OA: { label: "OA", color: "#a78bfa", border: "rgba(167,139,250,.45)", bg: "rgba(167,139,250,.1)" },
+  ROUND1: { label: "1st Round", color: "#60a5fa", border: "rgba(96,165,250,.45)", bg: "rgba(96,165,250,.1)" },
+  ROUND2: { label: "2nd Round", color: "#22d3ee", border: "rgba(34,211,238,.45)", bg: "rgba(34,211,238,.1)" },
+  FINAL: { label: "Final Round", color: "#fb923c", border: "rgba(251,146,60,.45)", bg: "rgba(251,146,60,.1)" },
+  OFFER: { label: "Offer", color: "#4ade80", border: "rgba(74,222,128,.5)", bg: "rgba(74,222,128,.12)" },
+  ACCEPTED: { label: "Accepted", color: "#22c55e", border: "rgba(34,197,94,.5)", bg: "rgba(34,197,94,.14)" },
+  REJECTED: { label: "Rejected", color: "#f87171", border: "rgba(248,113,113,.4)", bg: "rgba(248,113,113,.08)" },
+  WITHDRAWN: { label: "Withdrawn", color: "#a8a29e", border: "#3f4250", bg: "#0f1013" },
+  GHOSTED: { label: "Ghosted", color: "#78716c", border: "#3f4250", bg: "#0f1013" },
+};
+
+const ORDER = ["APPLIED", "OA", "ROUND1", "ROUND2", "FINAL", "OFFER"];
+const PRIO = { HIGH: "#f87171", MEDIUM: "#fb923c", LOW: "#6b7080" };
+
+const APPS = [
+  { id: 1, company: "Stripe", role: "Software Engineer Intern", location: "Seattle, WA", season: "Su 2027", applied: "2026-06-02", status: "FINAL", priority: "HIGH" },
+  { id: 2, company: "Ramp", role: "Backend Intern", location: "New York, NY", season: "Su 2027", applied: "2026-05-28", status: "OFFER", priority: "HIGH" },
+  { id: 3, company: "Figma", role: "Product Engineer Intern", location: "San Francisco", season: "Su 2027", applied: "2026-06-11", status: "ROUND2", priority: "HIGH" },
+  { id: 4, company: "Datadog", role: "SWE Intern — Infra", location: "New York, NY", season: "Su 2027", applied: "2026-06-14", status: "ROUND2", priority: "MEDIUM" },
+  { id: 5, company: "Cloudflare", role: "Systems Intern", location: "Austin, TX", season: "Su 2027", applied: "2026-06-18", status: "ROUND1", priority: "HIGH" },
+  { id: 6, company: "Vercel", role: "Frontend Intern", location: "Remote", season: "Su 2027", applied: "2026-06-20", status: "ROUND1", priority: "MEDIUM" },
+  { id: 7, company: "Anduril", role: "Embedded SWE Intern", location: "Costa Mesa, CA", season: "Su 2027", applied: "2026-06-21", status: "ROUND1", priority: "LOW" },
+  { id: 8, company: "Databricks", role: "SWE Intern", location: "Mountain View", season: "Su 2027", applied: "2026-06-25", status: "OA", priority: "HIGH" },
+  { id: 9, company: "Snowflake", role: "Data Platform Intern", location: "Bellevue, WA", season: "Su 2027", applied: "2026-06-27", status: "OA", priority: "MEDIUM" },
+  { id: 10, company: "Plaid", role: "API Intern", location: "San Francisco", season: "Su 2027", applied: "2026-07-01", status: "OA", priority: "MEDIUM" },
+  { id: 11, company: "Notion", role: "SWE Intern", location: "San Francisco", season: "Su 2027", applied: "2026-07-06", status: "APPLIED", priority: "MEDIUM" },
+  { id: 12, company: "Linear", role: "Product Engineer Intern", location: "Remote", season: "Su 2027", applied: "2026-07-09", status: "APPLIED", priority: "HIGH" },
+  { id: 13, company: "Retool", role: "SWE Intern", location: "San Francisco", season: "Su 2027", applied: "2026-07-14", status: "APPLIED", priority: "LOW" },
+  { id: 14, company: "Palantir", role: "SWE Intern", location: "Denver, CO", season: "Su 2027", applied: "2026-05-12", status: "REJECTED", rejectedAtStage: "ROUND1", priority: "MEDIUM" },
+  { id: 15, company: "Roblox", role: "Engine Intern", location: "San Mateo, CA", season: "Su 2027", applied: "2026-05-15", status: "REJECTED", rejectedAtStage: "OA", priority: "LOW" },
+  { id: 16, company: "Coinbase", role: "Backend Intern", location: "Remote", season: "Su 2027", applied: "2026-05-19", status: "REJECTED", rejectedAtStage: "APPLIED", priority: "LOW" },
+  { id: 17, company: "Nvidia", role: "GPU Software Intern", location: "Santa Clara", season: "Su 2027", applied: "2026-05-22", status: "REJECTED", rejectedAtStage: "ROUND2", priority: "HIGH" },
+  { id: 18, company: "Airbnb", role: "SWE Intern", location: "San Francisco", season: "Su 2027", applied: "2026-04-30", status: "GHOSTED", rejectedAtStage: "APPLIED", priority: "MEDIUM" },
+  { id: 19, company: "Twilio", role: "Platform Intern", location: "Remote", season: "Su 2027", applied: "2026-05-04", status: "GHOSTED", rejectedAtStage: "OA", priority: "LOW" },
+  { id: 20, company: "Robinhood", role: "SWE Intern", location: "Menlo Park, CA", season: "Su 2027", applied: "2026-05-08", status: "WITHDRAWN", rejectedAtStage: "ROUND1", priority: "LOW" },
+  { id: 21, company: "Asana", role: "SWE Intern", location: "San Francisco", season: "Su 2027", applied: "2026-05-10", status: "WITHDRAWN", rejectedAtStage: "APPLIED", priority: "LOW" },
+];
+
+const FILTERS = [
+  { key: "ALL", label: "All" },
+  { key: "ACTIVE", label: "Active" },
+  { key: "OA", label: "OA" },
+  { key: "ROUND1", label: "1st" },
+  { key: "ROUND2", label: "2nd" },
+  { key: "FINAL", label: "Final" },
+  { key: "OFFER", label: "Offer" },
+  { key: "REJECTED", label: "Rejected" },
+];
+
+const ARROW = { asc: "M7 17V7M7 7l-4 4M7 7l4 4", desc: "M7 7v10M7 17l-4-4M7 17l4-4", none: "M7 4v16M4 7l3-3 3 3M4 17l3 3 3-3" };
+
+class Component extends DCLogic {
+  state = {
+    apps: APPS.map((a) => ({ ...a })),
+    view: "table",
+    filter: "ALL",
+    sortKey: "appliedDate",
+    sortDir: "desc",
+    fx: [],
+    offerFlash: false,
+    moved: null,
+    seq: 0,
+  };
+
+  componentDidMount() { this.sync(); }
+  componentDidUpdate() { this.sync(); }
+  sync() { document.documentElement.style.setProperty("--jspeed", String(this.props.motionSpeed ?? 1)); }
+
+  spawnFx(label) {
+    const id = "fx" + this.state.seq;
+    this.setState((s) => ({ seq: s.seq + 1, fx: s.fx.concat([{ id, label }]) }));
+    setTimeout(() => this.setState((s) => ({ fx: s.fx.filter((f) => f.id !== id) })), 1400);
+  }
+
+  advance(id) {
+    const apps = this.state.apps.map((a) => {
+      if (a.id !== id) return a;
+      const i = ORDER.indexOf(a.status);
+      if (i < 0 || i === ORDER.length - 1) return a;
+      return { ...a, status: ORDER[i + 1] };
+    });
+    const app = apps.find((a) => a.id === id);
+    this.setState({ apps, moved: id });
+    setTimeout(() => this.setState((s) => (s.moved === id ? { moved: null } : {})), 1000);
+    if (app.status === "OFFER") {
+      this.setState({ offerFlash: true });
+      setTimeout(() => this.setState({ offerFlash: false }), 1800);
+      this.spawnFx("OFFER · " + app.company.toUpperCase());
+    } else {
+      this.spawnFx(app.company.toUpperCase() + " → " + STATUS[app.status].label.toUpperCase());
+    }
+  }
+
+  remove(id) {
+    this.setState((s) => ({ apps: s.apps.filter((a) => a.id !== id) }));
+  }
+
+  addApp = () => {
+    const id = Math.max(0, ...this.state.apps.map((a) => a.id)) + 1;
+    this.setState((s) => ({
+      apps: [{ id, company: "New company", role: "Software Engineer Intern", location: "—", season: "Su 2027", applied: new Date().toISOString().slice(0, 10), status: "APPLIED", priority: "MEDIUM" }].concat(s.apps),
+      sortKey: "appliedDate", sortDir: "desc", filter: "ALL", view: "table",
+    }));
+    this.spawnFx("+1 APPLICATION");
+  };
+
+  toggleSort(key) {
+    this.setState((s) => (s.sortKey === key ? { sortDir: s.sortDir === "asc" ? "desc" : "asc" } : { sortKey: key, sortDir: "asc" }));
+  }
+
+  sortIcon(key) {
+    const active = this.state.sortKey === key;
+    const d = active ? ARROW[this.state.sortDir] : ARROW.none;
+    return React.createElement("svg", { className: "ic", width: 11, height: 11, viewBox: "0 0 24 24", style: { opacity: active ? 1 : 0.5 } }, React.createElement("path", { d }));
+  }
+
+  flowChart() {
+    const W = 1040, H = 440, NW = 14;
+    const cols = [["APPLIED"], ["OA"], ["ROUND1"], ["ROUND2"], ["FINAL"], ["OFFER"]];
+    const terminal = ["REJECTED", "WITHDRAWN", "GHOSTED"];
+    const stageIdx = (st) => ORDER.indexOf(st);
+    const reached = {};
+    ORDER.forEach((s) => (reached[s] = 0));
+    terminal.forEach((s) => (reached[s] = 0));
+    const links = new Map();
+    const bump = (a, b) => links.set(a + ">" + b, (links.get(a + ">" + b) || 0) + 1);
+
+    this.state.apps.forEach((a) => {
+      const isTerm = terminal.indexOf(a.status) >= 0;
+      const last = isTerm ? stageIdx(a.rejectedAtStage || "APPLIED") : stageIdx(a.status);
+      for (let i = 0; i <= last; i++) {
+        reached[ORDER[i]] += 1;
+        if (i > 0) bump(ORDER[i - 1], ORDER[i]);
+      }
+      if (isTerm) { reached[a.status] += 1; bump(ORDER[last], a.status); }
+    });
+
+    const total = this.state.apps.length || 1;
+    const scale = (H - 120) / total;
+    const colX = (i) => 40 + i * ((W - 400) / (ORDER.length - 1));
+    const nodes = {};
+    ORDER.forEach((s, i) => {
+      const h = Math.max(6, reached[s] * scale);
+      nodes[s] = { x: colX(i), y: 24 + (H - 120 - h) / 2, h, label: STATUS[s].label, n: reached[s], color: STATUS[s].color };
+    });
+    let ty = 24;
+    terminal.forEach((s) => {
+      const h = Math.max(6, reached[s] * scale);
+      nodes[s] = { x: W - 150, y: ty, h, label: STATUS[s].label, n: reached[s], color: STATUS[s].color };
+      ty += h + 26;
+    });
+
+    const outUsed = {}, inUsed = {};
+    const els = [];
+    Array.from(links.entries()).forEach(([k, v], idx) => {
+      const [a, b] = k.split(">");
+      const A = nodes[a], B = nodes[b];
+      if (!A || !B || A.n === 0 || B.n === 0) return;
+      const th = Math.max(1.5, v * scale);
+      const y0 = A.y + (outUsed[a] = (outUsed[a] || 0) + th) - th / 2;
+      const y1 = B.y + (inUsed[b] = (inUsed[b] || 0) + th) - th / 2;
+      const x0 = A.x + NW, x1 = B.x, mid = (x0 + x1) / 2;
+      els.push(React.createElement("path", {
+        key: k, fill: "none", stroke: B.color, strokeOpacity: 0.32, strokeWidth: th,
+        d: "M" + x0 + "," + y0 + "C" + mid + "," + y0 + " " + mid + "," + y1 + " " + x1 + "," + y1,
+        style: { strokeDasharray: 1, strokeDashoffset: 0, animation: "j-draw calc(1.1s / var(--jspeed,1)) ease-out " + (idx * 0.05) + "s both" },
+        pathLength: 1,
+      }));
+    });
+
+    Object.keys(nodes).forEach((k) => {
+      const n = nodes[k];
+      if (n.n === 0) return;
+      const isTerminalNode = terminal.indexOf(k) >= 0;
+      els.push(React.createElement("g", { key: "n" + k }, [
+        React.createElement("rect", { key: "r", x: n.x, y: n.y, width: NW, height: n.h, rx: 3, fill: n.color, opacity: 0.9 }),
+        React.createElement("text", {
+          key: "t",
+          x: isTerminalNode ? n.x + NW + 10 : n.x - 10,
+          textAnchor: isTerminalNode ? "start" : "end",
+          y: n.y + n.h / 2, dy: "0.32em",
+          fill: "#c7cad2", style: { font: "500 12px 'Geist Mono',ui-monospace,monospace", letterSpacing: ".06em" },
+        }, n.label.toUpperCase() + " (" + n.n + ")"),
+      ]));
+    });
+
+    return React.createElement("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", style: { display: "block", minWidth: 720 } }, els);
+  }
+
+  renderVals() {
+    const s = this.state;
+    let rows = s.apps;
+    if (s.filter === "ACTIVE") rows = rows.filter((a) => ORDER.indexOf(a.status) >= 0 && a.status !== "OFFER");
+    else if (s.filter !== "ALL") rows = rows.filter((a) => a.status === s.filter);
+    rows = rows.slice().sort((a, b) => {
+      let c = 0;
+      if (s.sortKey === "appliedDate") c = a.applied.localeCompare(b.applied);
+      else if (s.sortKey === "status") c = String(a.status).localeCompare(String(b.status));
+      else c = String(a[s.sortKey]).localeCompare(String(b[s.sortKey]));
+      return s.sortDir === "asc" ? c : -c;
+    });
+
+    const fmt = (iso) => {
+      const d = new Date(iso + "T00:00:00");
+      return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }).toUpperCase();
+    };
+
+    return {
+      rowCount: s.apps.length,
+      activeCount: s.apps.filter((a) => ["APPLIED", "OA", "ROUND1", "ROUND2", "FINAL"].indexOf(a.status) >= 0).length,
+      isTable: s.view === "table",
+      isSankey: s.view === "sankey",
+      isEmpty: rows.length === 0,
+      tableBg: s.view === "table" ? "#fb923c" : "transparent",
+      tableFg: s.view === "table" ? "#131417" : "#8b90a0",
+      sankeyBg: s.view === "sankey" ? "#fb923c" : "transparent",
+      sankeyFg: s.view === "sankey" ? "#131417" : "#8b90a0",
+
+      statusFilters: FILTERS.map((f) => ({
+        label: f.label,
+        border: s.filter === f.key ? "#fb923c" : "#2a2c33",
+        bg: s.filter === f.key ? "rgba(251,146,60,.14)" : "#131417",
+        fg: s.filter === f.key ? "#fdba74" : "#6b7080",
+        pick: () => this.setState({ filter: f.key }),
+      })),
+
+      rows: rows.map((a, i) => {
+        const m = STATUS[a.status];
+        return {
+          company: a.company, role: a.role, location: a.location, season: a.season,
+          applied: fmt(a.applied),
+          statusLabel: m.label, statusColor: m.color, statusBg: m.bg, statusBorder: m.border,
+          statusKey: a.id + "-" + a.status,
+          priority: a.priority, prioColor: PRIO[a.priority],
+          delay: Math.min(i, 14) * 22 + "ms",
+          justMoved: s.moved === a.id,
+          advance: () => this.advance(a.id),
+          remove: () => this.remove(a.id),
+        };
+      }),
+
+      companySortFg: s.sortKey === "company" ? "#f4f4f5" : "#6b7080",
+      roleSortFg: s.sortKey === "role" ? "#f4f4f5" : "#6b7080",
+      dateSortFg: s.sortKey === "appliedDate" ? "#f4f4f5" : "#6b7080",
+      statusSortFg: s.sortKey === "status" ? "#f4f4f5" : "#6b7080",
+      companySortIcon: this.sortIcon("company"),
+      roleSortIcon: this.sortIcon("role"),
+      dateSortIcon: this.sortIcon("appliedDate"),
+      statusSortIcon: this.sortIcon("status"),
+      sortCompany: () => this.toggleSort("company"),
+      sortRole: () => this.toggleSort("role"),
+      sortDate: () => this.toggleSort("appliedDate"),
+      sortStatus: () => this.toggleSort("status"),
+
+      flow: this.flowChart(),
+      fx: s.fx,
+      offerFlash: s.offerFlash,
+      addApp: this.addApp,
+      showTable: () => this.setState({ view: "table" }),
+      showSankey: () => this.setState({ view: "sankey" }),
+    };
+  }
+}
+</script>
+</body>
+</html>
