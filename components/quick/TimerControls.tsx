@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Square } from "lucide-react";
+import { Pause, Play, RotateCcw, Square } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { elapsedMs, formatClock, TimerState, toTimeInput } from "@/lib/sessionTimer";
 import { formatDuration } from "@/components/ledger/QuickAddEntry";
@@ -16,6 +16,7 @@ export function TimerControls({
   onResume,
   onStop,
   onDiscard,
+  onRestart,
 }: {
   timer: TimerState | null;
   canLog: boolean;
@@ -25,9 +26,11 @@ export function TimerControls({
   onResume: () => void;
   onStop: () => void;
   onDiscard: () => void;
+  onRestart: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Restart and Discard both throw away the elapsed time, so each takes a second click
+  const [confirming, setConfirming] = useState<"restart" | "discard" | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   // Tick on the window that shows the clock. When pinned, that's the
@@ -45,10 +48,19 @@ export function TimerControls({
   }, [active]);
 
   useEffect(() => {
-    if (!confirmDiscard) return;
-    const id = setTimeout(() => setConfirmDiscard(false), 3000);
+    if (!confirming) return;
+    const id = setTimeout(() => setConfirming(null), 3000);
     return () => clearTimeout(id);
-  }, [confirmDiscard]);
+  }, [confirming]);
+
+  function confirmThen(action: "restart" | "discard", run: () => void) {
+    if (confirming === action) {
+      setConfirming(null);
+      run();
+    } else {
+      setConfirming(action);
+    }
+  }
 
   const running = timer !== null && timer.pausedAt === null;
   const paused = timer !== null && timer.pausedAt !== null;
@@ -98,7 +110,7 @@ export function TimerControls({
               type="button"
               size="sm"
               onClick={onStop}
-              disabled={!canLog || submitting}
+              disabled={submitting}
               title={canLog ? "Stop and save this session" : "Write what you worked on first"}
               className="flex-1"
             >
@@ -106,20 +118,33 @@ export function TimerControls({
             </Button>
             <button
               type="button"
-              onClick={() => (confirmDiscard ? onDiscard() : setConfirmDiscard(true))}
+              onClick={() => confirmThen("restart", onRestart)}
+              title="Restart from 0:00 (keeps the task and notes)"
+              aria-label="Restart timer"
               className={cn(
-                "rounded px-2 py-2 font-mono text-[9px] uppercase tracking-[0.1em] transition-colors",
-                confirmDiscard ? "text-danger" : "text-faint hover:text-muted"
+                "inline-flex items-center gap-1 rounded px-1.5 py-2 font-mono text-[9px] uppercase tracking-[0.1em] transition-colors",
+                confirming === "restart" ? "text-flame-light" : "text-faint hover:text-muted"
               )}
             >
-              {confirmDiscard ? "Sure?" : "Discard"}
+              <RotateCcw size={12} />
+              {confirming === "restart" && "Sure?"}
+            </button>
+            <button
+              type="button"
+              onClick={() => confirmThen("discard", onDiscard)}
+              className={cn(
+                "rounded px-1.5 py-2 font-mono text-[9px] uppercase tracking-[0.1em] transition-colors",
+                confirming === "discard" ? "text-danger" : "text-faint hover:text-muted"
+              )}
+            >
+              {confirming === "discard" ? "Sure?" : "Discard"}
             </button>
           </>
         )}
       </div>
       {timer && !canLog && (
-        <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-faint">
-          Add what you worked on to log it
+        <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-flame-light">
+          ↑ Type what you worked on above to log it
         </p>
       )}
     </div>

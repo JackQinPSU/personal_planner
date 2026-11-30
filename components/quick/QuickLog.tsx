@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLogEntries } from "@/lib/hooks";
 import { addDays, dateKey, isSameDay } from "@/lib/dateUtils";
@@ -32,6 +32,8 @@ export function QuickLog({ date, onDateChange }: { date: Date; onDateChange: (d:
   const [duration, setDuration] = useState(30);
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [needTask, setNeedTask] = useState(false);
+  const taskRef = useRef<HTMLInputElement>(null);
 
   const suggestions = useMemo(() => recentTasks(logEntries, pillar), [logEntries, pillar]);
   const dayEntries = useMemo(
@@ -93,7 +95,13 @@ export function QuickLog({ date, onDateChange }: { date: Date; onDateChange: (d:
 
   // Timer entry: logged on the day it started, with the real start and end.
   async function handleStop() {
-    if (!timer || !task.trim()) return;
+    if (!timer) return;
+    // Stop stays clickable without a task; it points at the box instead of failing silently
+    if (!task.trim()) {
+      setNeedTask(true);
+      taskRef.current?.focus();
+      return;
+    }
     setSubmitting(true);
     try {
       const done = finishTimer(timer, Date.now());
@@ -167,8 +175,13 @@ export function QuickLog({ date, onDateChange }: { date: Date; onDateChange: (d:
         </div>
 
         <Input
+          ref={taskRef}
           value={task}
-          onChange={(e) => update({ task: e.target.value })}
+          onChange={(e) => {
+            update({ task: e.target.value });
+            setNeedTask(false);
+          }}
+          className={cn(needTask && "border-flame shadow-[0_0_0_3px_rgba(251,146,60,0.35)]")}
           placeholder="What did you work on?"
           list="quick-task-suggestions"
           autoFocus
@@ -213,6 +226,7 @@ export function QuickLog({ date, onDateChange }: { date: Date; onDateChange: (d:
             onResume={() => timer && update({ timer: resumeTimer(timer, Date.now()) })}
             onStop={handleStop}
             onDiscard={() => update({ timer: null })}
+            onRestart={() => update({ timer: startTimer(Date.now()) })}
           />
         ) : (
           <div className="mt-2.5 flex items-center gap-1.5">
