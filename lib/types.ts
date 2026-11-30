@@ -98,84 +98,8 @@ export interface ApplicationDTO {
   status: ApplicationStatus;
   rejectedAtStage: PipelineStage | null;
   priority: Priority;
-  networkingEnabled: boolean;
   createdAt: string;
   updatedAt: string;
-}
-
-export type CandidateStatus =
-  | "PENDING"
-  | "APPROVED"
-  | "REJECTED"
-  | "CONTACTED"
-  | "REPLIED"
-  | "BLOCKED";
-
-export const CANDIDATE_STATUS_OPTIONS: {
-  value: CandidateStatus;
-  label: string;
-  color: string;
-  border: string;
-  bg: string;
-}[] = [
-  { value: "PENDING", label: "Pending", color: "#a1a1aa", border: "#3f4250", bg: "#0f1013" },
-  { value: "APPROVED", label: "Approved", color: "#4ade80", border: "rgba(74,222,128,.5)", bg: "rgba(74,222,128,.12)" },
-  { value: "CONTACTED", label: "Contacted", color: "#60a5fa", border: "rgba(96,165,250,.45)", bg: "rgba(96,165,250,.1)" },
-  { value: "REPLIED", label: "Replied", color: "#a78bfa", border: "rgba(167,139,250,.45)", bg: "rgba(167,139,250,.1)" },
-  { value: "REJECTED", label: "Rejected", color: "#f87171", border: "rgba(248,113,113,.4)", bg: "rgba(248,113,113,.08)" },
-  { value: "BLOCKED", label: "Blocked", color: "#78716c", border: "#3f4250", bg: "#0f1013" },
-];
-
-export function candidateStatusMeta(status: CandidateStatus) {
-  return CANDIDATE_STATUS_OPTIONS.find((s) => s.value === status)!;
-}
-
-export interface CandidateSimilarity {
-  claim: string;
-  sourceUrl: string;
-}
-
-export interface CandidateDTO {
-  id: string;
-  applicationId: string;
-  name: string;
-  currentRole: string | null;
-  currentCompany: string | null;
-  contactCategory: string;
-  summary: string | null;
-  relevanceReason: string | null;
-  similarities: CandidateSimilarity[];
-  sources: string[];
-  publicEmail: string | null;
-  confidence: number;
-  score: number;
-  scoreReason: string | null;
-  linkedinNote: string | null;
-  followUp: string | null;
-  coldEmail: string | null;
-  status: CandidateStatus;
-  contactedAt: string | null;
-  repliedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-// Light application context attached to each candidate in the global inbox feed.
-export interface InboxApplicationRef {
-  id: string;
-  company: string;
-  role: string;
-  priority: Priority;
-  status: ApplicationStatus;
-}
-
-export type InboxCandidateDTO = CandidateDTO & {
-  application: InboxApplicationRef;
-};
-
-export interface NetworkingInboxDTO {
-  candidates: InboxCandidateDTO[];
-  emptyApplications: InboxApplicationRef[];
 }
 
 export interface CategoryDTO {
@@ -230,9 +154,20 @@ export function pillarMeta(pillar: Pillar) {
 
 export type Intensity = "PUSH" | "MAINTAIN";
 
+// Push vs. maintain is never entered by hand — it is read off how much time a
+// pillar got on a given day. Cross this many minutes on one pillar in one day
+// and that pillar was a push; below it, you kept it alive. Because it is a
+// per-pillar-per-day total, logging 15 min and later an hour on the same
+// pillar turns that day's maintain into a push.
+export const PUSH_THRESHOLD_MINUTES = 60;
+
+export function intensityForMinutes(minutes: number): Intensity {
+  return minutes >= PUSH_THRESHOLD_MINUTES ? "PUSH" : "MAINTAIN";
+}
+
 export const INTENSITY_OPTIONS: { value: Intensity; label: string; hint: string }[] = [
-  { value: "PUSH", label: "Push", hint: "Major focus — 1.5–3+ hrs" },
-  { value: "MAINTAIN", label: "Maintain", hint: "Prevent stagnation — 10–45 min" },
+  { value: "PUSH", label: "Push", hint: "1h+ on the pillar that day" },
+  { value: "MAINTAIN", label: "Maintain", hint: "under 1h — kept alive" },
 ];
 
 export function intensityMeta(intensity: Intensity) {
@@ -256,10 +191,16 @@ export interface LogEntryDTO {
   id: string;
   date: string;
   pillar: Pillar;
-  intensity: Intensity;
   task: string;
   durationMinutes: number;
   output: string | null;
+  // null = unclassified: counts on its pillar as always, counts toward no
+  // focus-area goal. See FOCUS_AREA_OPTIONS below.
+  focusArea: FocusArea | null;
+  // When the work happened (ISO). Null/absent on older entries and on derived
+  // ones (applications). durationMinutes excludes pauses.
+  startedAt?: string | null;
+  endedAt?: string | null;
   createdAt: string;
 }
 
@@ -286,3 +227,94 @@ export interface DailyPlanDTO {
   secondaryPillar: Pillar | null;
   maintenancePillars: Pillar[];
 }
+
+// ---------------------------------------------------------------- Focus areas
+// The recap scoreboard grades three focus areas that run *alongside* the five
+// pillars, not inside them. `pillarHome` is the pillar such work usually lands
+// on and is shown as a hint only — it never classifies anything. A session
+// counts toward a focus area if, and only if, it was explicitly assigned one.
+
+export type FocusArea = "ai_infra" | "open_source" | "sat_research";
+
+export const FOCUS_AREA_OPTIONS: {
+  value: FocusArea;
+  label: string;
+  short: string;
+  color: string;
+  bg: string;
+  border: string;
+  pillarHome: Pillar;
+}[] = [
+  {
+    value: "ai_infra",
+    label: "AI Infra Learning",
+    short: "AI Infra",
+    color: "#a78bfa",
+    bg: "rgba(167,139,250,.12)",
+    border: "rgba(167,139,250,.45)",
+    pillarHome: "FUNDAMENTALS",
+  },
+  {
+    value: "open_source",
+    label: "Open Source",
+    short: "Open Source",
+    color: "#4ade80",
+    bg: "rgba(74,222,128,.12)",
+    border: "rgba(74,222,128,.45)",
+    pillarHome: "EXPERIENCE",
+  },
+  {
+    value: "sat_research",
+    label: "SAT Solver Research",
+    short: "Research",
+    color: "#22d3ee",
+    bg: "rgba(34,211,238,.12)",
+    border: "rgba(34,211,238,.45)",
+    pillarHome: "EXPERIENCE",
+  },
+];
+
+export const FOCUS_AREAS: FocusArea[] = FOCUS_AREA_OPTIONS.map((f) => f.value);
+
+export function focusAreaMeta(area: FocusArea) {
+  return FOCUS_AREA_OPTIONS.find((f) => f.value === area)!;
+}
+
+export function isFocusArea(value: unknown): value is FocusArea {
+  return typeof value === "string" && (FOCUS_AREAS as string[]).includes(value);
+}
+
+// Starting weekly goals — 18h total. Only overridden targets get a FocusTarget
+// row, so these are what a fresh install (and any un-edited area) uses.
+export const DEFAULT_WEEKLY_TARGET_HOURS: Record<FocusArea, number> = {
+  ai_infra: 8,
+  open_source: 3,
+  sat_research: 7,
+};
+
+export type FocusTargets = Record<FocusArea, number>;
+
+export interface FocusTargetDTO {
+  focusArea: FocusArea;
+  weeklyHours: number;
+}
+
+export type RecapPeriod = "WEEK" | "MONTH";
+
+export interface FocusResultDTO {
+  id: string;
+  period: RecapPeriod;
+  periodStart: string;
+  focusArea: FocusArea;
+  deliverable: string | null;
+  blocker: string | null;
+  nextAction: string | null;
+}
+
+export interface RecapNoteDTO {
+  id: string;
+  period: RecapPeriod;
+  periodStart: string;
+  nextPeriod: string | null;
+}
+

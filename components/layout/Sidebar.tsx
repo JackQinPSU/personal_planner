@@ -2,19 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Table2, NotebookPen, LayoutGrid, Users } from "lucide-react";
+import {
+  LayoutDashboard,
+  Table2,
+  NotebookPen,
+  LayoutGrid,
+  Trophy,
+  SlidersHorizontal,
+} from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/applications", label: "Applications", icon: Table2 },
-  { href: "/networking", label: "Networking", icon: Users },
   { href: "/ledger", label: "Ledger", icon: NotebookPen },
   { href: "/review", label: "Review", icon: LayoutGrid },
+  { href: "/recap", label: "Recap", icon: Trophy },
+  { href: "/settings", label: "Settings", icon: SlidersHorizontal },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
+
+  // The quick-log window is a bare floating panel, not a full app page.
+  if (pathname.startsWith("/quick")) return null;
 
   return (
     <aside className="flex w-56 shrink-0 flex-col border-r border-edge-soft bg-panel px-3 py-5">
@@ -63,3 +74,4 @@ export function Sidebar() {
     </aside>
   );
 }
+

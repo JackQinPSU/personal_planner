@@ -1,7 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, ExternalLink, StickyNote, Trash2, Users } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ExternalLink,
+  StickyNote,
+  Trash2,
+  X,
+} from "lucide-react";
 import {
   ApplicationDTO,
   ApplicationStatus,
@@ -14,7 +22,7 @@ import {
 } from "@/lib/types";
 import { StatusBadge } from "@/components/applications/StatusBadge";
 import { Select } from "@/components/ui/Select";
-import { CandidateDrawer } from "@/components/networking/CandidateDrawer";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 type SortKey = "company" | "role" | "appliedDate" | "status";
@@ -101,20 +109,34 @@ function EditableText({
   );
 }
 
+// Ending an application records where it exited: OA -> Rejected keeps OA as the
+// exit stage. Moving back into the pipeline clears it.
+function statusPatch(app: ApplicationDTO, status: ApplicationStatus): Partial<ApplicationDTO> {
+  if (!isTerminalStatus(status)) return { status, rejectedAtStage: null };
+  const rejectedAtStage = isTerminalStatus(app.status)
+    ? app.rejectedAtStage ?? stageForStatus(app.status)
+    : stageForStatus(app.status);
+  return { status, rejectedAtStage };
+}
+
+const checkboxClass = "h-3.5 w-3.5 cursor-pointer accent-flame [color-scheme:dark]";
+
 export function ApplicationsTable({
   applications,
   onUpdate,
+  onBulkUpdate,
   onDelete,
 }: {
   applications: ApplicationDTO[];
   onUpdate: (id: string, data: Partial<ApplicationDTO>) => void;
+  onBulkUpdate: (updates: { id: string; data: Partial<ApplicationDTO> }[]) => void;
   onDelete: (id: string) => void;
 }) {
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | "ALL">("ALL");
   const [seasonFilter, setSeasonFilter] = useState<string>("ALL");
   const [sortKey, setSortKey] = useState<SortKey>("appliedDate");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
-  const [peopleFor, setPeopleFor] = useState<ApplicationDTO | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const seasons = useMemo(
     () =>
@@ -139,17 +161,27 @@ export function ApplicationsTable({
     return sorted;
   }, [applications, statusFilter, seasonFilter, sortKey, sortDir]);
 
-  // Ending an application records where it exited: OA -> Rejected keeps OA as the
-  // exit stage. Moving back into the pipeline clears it.
-  function changeStatus(app: ApplicationDTO, status: ApplicationStatus) {
-    if (!isTerminalStatus(status)) {
-      onUpdate(app.id, { status, rejectedAtStage: null });
-      return;
-    }
-    const rejectedAtStage = isTerminalStatus(app.status)
-      ? app.rejectedAtStage ?? stageForStatus(app.status)
-      : stageForStatus(app.status);
-    onUpdate(app.id, { status, rejectedAtStage });
+  // Only rows still visible count as selected, so a filter change never lets a
+  // bulk action reach applications the user can't see.
+  const selectedRows = rows.filter((a) => selected.has(a.id));
+  const allSelected = rows.length > 0 && selectedRows.length === rows.length;
+
+  function toggleRow(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    setSelected(allSelected ? new Set() : new Set(rows.map((a) => a.id)));
+  }
+
+  function bulkSetStatus(status: ApplicationStatus) {
+    onBulkUpdate(selectedRows.map((app) => ({ id: app.id, data: statusPatch(app, status) })));
+    setSelected(new Set());
   }
 
   function toggleSort(key: SortKey) {
@@ -188,15 +220,54 @@ export function ApplicationsTable({
             </option>
           ))}
         </Select>
-        <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
-          {rows.length} application{rows.length === 1 ? "" : "s"}
-        </span>
+        {selectedRows.length > 0 ? (
+          <div className="ml-auto flex items-center gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-flame">
+              {selectedRows.length} selected
+            </span>
+            <Select
+              className="w-auto"
+              value=""
+              onChange={(e) => bulkSetStatus(e.target.value as ApplicationStatus)}
+            >
+              <option value="" disabled>
+                Set status…
+              </option>
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </Select>
+            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+              <X size={12} />
+              Clear
+            </Button>
+          </div>
+        ) : (
+          <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
+            {rows.length} application{rows.length === 1 ? "" : "s"}
+          </span>
+        )}
       </div>
 
       <div className="overflow-x-auto rounded-md border border-edge-strong bg-panel">
         <table className="w-full min-w-[900px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-edge-soft bg-card">
+              <th className="w-8 py-2.5 pl-3">
+                <input
+                  type="checkbox"
+                  className={checkboxClass}
+                  checked={allSelected}
+                  ref={(el) => {
+                    if (el) el.indeterminate = selectedRows.length > 0 && !allSelected;
+                  }}
+                  onChange={toggleAll}
+                  disabled={rows.length === 0}
+                  title="Select all shown"
+                />
+              </th>
               <th className="px-3 py-2.5 text-left">
                 <SortHeader
                   label="Company"
@@ -244,16 +315,26 @@ export function ApplicationsTable({
               </th>
               <th className="w-10 px-3 py-2.5" />
               <th className="w-10 px-3 py-2.5" />
-              <th className="w-10 px-3 py-2.5" />
             </tr>
           </thead>
           <tbody>
             {rows.map((app, i) => (
               <tr
                 key={app.id}
-                className="animate-row border-b border-edge-faint text-body last:border-0 hover:bg-card"
+                className={cn(
+                  "animate-row border-b border-edge-faint text-body last:border-0 hover:bg-card",
+                  selected.has(app.id) && "bg-card"
+                )}
                 style={{ animationDelay: `${Math.min(i, 14) * 22}ms` }}
               >
+                <td className="py-1 pl-3">
+                  <input
+                    type="checkbox"
+                    className={checkboxClass}
+                    checked={selected.has(app.id)}
+                    onChange={() => toggleRow(app.id)}
+                  />
+                </td>
                 <td className="px-1.5 py-1 font-medium text-ink">
                   <EditableText
                     value={app.company}
@@ -289,7 +370,7 @@ export function ApplicationsTable({
                   <StatusBadge
                     status={app.status}
                     rejectedAtStage={app.rejectedAtStage}
-                    onChange={(status) => changeStatus(app, status)}
+                    onChange={(status) => onUpdate(app.id, statusPatch(app, status))}
                     onStageChange={(rejectedAtStage: PipelineStage) =>
                       onUpdate(app.id, { rejectedAtStage })
                     }
@@ -307,15 +388,6 @@ export function ApplicationsTable({
                       </option>
                     ))}
                   </Select>
-                </td>
-                <td className="px-1.5 py-1 text-center">
-                  <button
-                    onClick={() => setPeopleFor(app)}
-                    className="inline-flex text-ghost transition-colors hover:text-info"
-                    title="Networking — find people at this company"
-                  >
-                    <Users size={14} />
-                  </button>
                 </td>
                 <td className="px-1.5 py-1 text-center">
                   {app.url ? (
@@ -359,12 +431,6 @@ export function ApplicationsTable({
           </tbody>
         </table>
       </div>
-
-      <CandidateDrawer
-        application={peopleFor}
-        open={peopleFor !== null}
-        onClose={() => setPeopleFor(null)}
-      />
     </div>
   );
 }

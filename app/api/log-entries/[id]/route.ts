@@ -12,10 +12,17 @@ export async function PATCH(
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { date, ...rest } = parsed.data;
+  const { date, startedAt, endedAt, ...rest } = parsed.data;
+  // undefined = leave as is, null = clear, string = set
+  const toDate = (v: string | null | undefined) => (v === undefined ? undefined : v && new Date(v));
   const entry = await prisma.logEntry.update({
     where: { id },
-    data: { ...rest, ...(date ? { date: new Date(date) } : {}) },
+    data: {
+      ...rest,
+      ...(date ? { date: new Date(date) } : {}),
+      startedAt: toDate(startedAt),
+      endedAt: toDate(endedAt),
+    },
   });
   return NextResponse.json(entry);
 }

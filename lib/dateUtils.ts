@@ -48,18 +48,21 @@ export function getMonthGrid(date: Date): Date[][] {
 
 export { addDays, addWeeks, addMonths, isSameDay, isSameMonth, format };
 
+// "Aug 23 – 29, 2026" within a month, "Aug 31 – Sep 6, 2026" across one.
+// The year is appended directly rather than asked of Intl: requesting `year`
+// alongside a suppressed `month` makes every locale fall back to a malformed
+// pattern ("2026 (day: 29)" in en-US, "2026年 (日: 29日)" in zh-CN).
 export function weekRangeLabelInternal(currentDate: Date): string {
   const days = getWeekDays(currentDate);
   const start = days[0];
   const end = days[6];
   const sameMonth = start.getMonth() === end.getMonth();
   const startLabel = start.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  const endLabel = end.toLocaleDateString(undefined, {
-    month: sameMonth ? undefined : "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  return `${startLabel} – ${endLabel}`;
+  const endLabel = end.toLocaleDateString(
+    undefined,
+    sameMonth ? { day: "numeric" } : { month: "short", day: "numeric" }
+  );
+  return `${startLabel} – ${endLabel}, ${end.getFullYear()}`;
 }
 
 export function timeToMinutes(time: string): number {

@@ -40,6 +40,26 @@ export default function ApplicationsPage() {
     mutate();
   }
 
+  // One optimistic write for the whole batch; calling handleUpdate per row would
+  // have each call overwrite the last one's optimistic state.
+  async function handleBulkUpdate(updates: { id: string; data: Partial<ApplicationDTO> }[]) {
+    const byId = new Map(updates.map((u) => [u.id, u.data]));
+    mutate(
+      applications.map((a) => (byId.has(a.id) ? { ...a, ...byId.get(a.id) } : a)),
+      { revalidate: false }
+    );
+    await Promise.all(
+      updates.map(({ id, data }) =>
+        fetch(`/api/applications/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        })
+      )
+    );
+    mutate();
+  }
+
   async function handleDelete(id: string) {
     mutate(
       applications.filter((a) => a.id !== id),
@@ -100,6 +120,7 @@ export default function ApplicationsPage() {
         <ApplicationsTable
           applications={applications}
           onUpdate={handleUpdate}
+          onBulkUpdate={handleBulkUpdate}
           onDelete={handleDelete}
         />
       ) : (

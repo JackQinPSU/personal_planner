@@ -6,7 +6,7 @@ import { ArrowUpRight, Flame } from "lucide-react";
 import { ApplicationDTO, DayRatingDTO, LogEntryDTO } from "@/lib/types";
 import {
   activeDateKeys,
-  applicationsToLogEntries,
+  activityLogEntries,
   computeStreak,
   neglectedPillars,
   weeklyPillarStats,
@@ -26,7 +26,7 @@ export function LedgerCard({
 }) {
   const weekDays = useMemo(() => getWeekDays(new Date()), []);
   const allActivity = useMemo(
-    () => [...logEntries, ...applicationsToLogEntries(applications)],
+    () => [...logEntries, ...activityLogEntries(applications)],
     [logEntries, applications]
   );
   const stats = useMemo(() => weeklyPillarStats(allActivity, weekDays), [allActivity, weekDays]);

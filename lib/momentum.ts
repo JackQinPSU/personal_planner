@@ -1,4 +1,12 @@
-import { ApplicationDTO, DayRatingDTO, LogEntryDTO, PIPELINE_STAGES, PipelineStage } from "@/lib/types";
+import {
+  ApplicationDTO,
+  DayRatingDTO,
+  intensityForMinutes,
+  LogEntryDTO,
+  PIPELINE_STAGES,
+  PipelineStage,
+} from "@/lib/types";
+import { pillarDayTotals } from "@/lib/ledgerStats";
 
 // XP is effort-based (things fully within your control) — it should go up
 // most days you show up, regardless of whether any application converts.
@@ -16,9 +24,12 @@ export function computeXP(
   dayRatings: DayRatingDTO[]
 ): number {
   let xp = 0;
-  for (const entry of logEntries) {
-    const multiplier = entry.intensity === "PUSH" ? XP_PUSH_MULTIPLIER : 1;
-    xp += entry.durationMinutes * XP_PER_MINUTE * multiplier;
+  // Scored per pillar-day, not per session, because that is what decides push
+  // vs. maintain: three 20-minute Fundamentals sessions earn the push
+  // multiplier together, exactly as one 60-minute session would.
+  for (const total of pillarDayTotals(logEntries).values()) {
+    const multiplier = intensityForMinutes(total.minutes) === "PUSH" ? XP_PUSH_MULTIPLIER : 1;
+    xp += total.minutes * XP_PER_MINUTE * multiplier;
   }
   xp += dayRatings.length * XP_PER_DAY_RATING;
   xp += applications.length * XP_PER_APPLICATION;

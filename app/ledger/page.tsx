@@ -13,14 +13,14 @@ import { TodaysFocus } from "@/components/ledger/TodaysFocus";
 import { ActivityStrip } from "@/components/ledger/ActivityStrip";
 import {
   activeDateKeys,
-  applicationsToLogEntries,
+  activityLogEntries,
   computeStreak,
   dayIntensityBreakdown,
   neglectedPillars,
   weeklyPillarStats,
 } from "@/lib/ledgerStats";
 import { addDays, dateKey, getWeekDays, isSameDay, toLocalDate } from "@/lib/dateUtils";
-import { DayRatingValue, Intensity, Pillar } from "@/lib/types";
+import { DayRatingValue, FocusArea, Pillar } from "@/lib/types";
 
 function LedgerContent() {
   const router = useRouter();
@@ -43,8 +43,8 @@ function LedgerContent() {
   // Applications count as APPLICATIONS-pillar activity on their applied date.
   // Merge them in (read-only) alongside real log entries everywhere activity
   // is summarized: the day's list, weekly pillar hours, and neglect timers.
-  const appEntries = useMemo(() => applicationsToLogEntries(applications), [applications]);
-  const allActivity = useMemo(() => [...logEntries, ...appEntries], [logEntries, appEntries]);
+  const derivedEntries = useMemo(() => activityLogEntries(applications), [applications]);
+  const allActivity = useMemo(() => [...logEntries, ...derivedEntries], [logEntries, derivedEntries]);
 
   const selectedEntries = useMemo(
     () =>
@@ -60,9 +60,10 @@ function LedgerContent() {
   );
 
   // Push/maintain for the day is a read of what was actually logged, not a
-  // recommendation — see dayIntensityBreakdown. Fed from the same merged
-  // activity as the entry list, so submitted applications count as
-  // APPLICATIONS-pillar maintenance here too.
+  // recommendation and not a per-session choice: each pillar's sessions are
+  // summed and the total decides — see dayIntensityBreakdown. Fed from the same
+  // merged activity as the entry list, so submitted applications count toward
+  // the APPLICATIONS pillar's day here too.
   const dayFocus = useMemo(
     () => dayIntensityBreakdown(selectedEntries, selectedDate),
     [selectedEntries, selectedDate]
@@ -86,10 +87,10 @@ function LedgerContent() {
 
   async function handleAddEntry(data: {
     pillar: Pillar;
-    intensity: Intensity;
     task: string;
     durationMinutes: number;
     output: string | null;
+    focusArea: FocusArea | null;
   }) {
     const res = await fetch("/api/log-entries", {
       method: "POST",
@@ -98,6 +99,20 @@ function LedgerContent() {
     });
     const created = await res.json();
     mutateEntries([created, ...logEntries], { revalidate: false });
+  }
+
+  // Reclassifying a session touches nothing but its focus area — the pillar,
+  // duration and output are exactly as logged.
+  async function handleSetFocusArea(id: string, focusArea: FocusArea | null) {
+    mutateEntries(
+      logEntries.map((e) => (e.id === id ? { ...e, focusArea } : e)),
+      { revalidate: false }
+    );
+    await fetch(`/api/log-entries/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ focusArea }),
+    });
   }
 
   async function handleDeleteEntry(id: string) {
@@ -167,12 +182,20 @@ function LedgerContent() {
         <TodaysFocus breakdown={dayFocus} isToday={isSameDay(selectedDate, today)} />
         <WeeklyPillarProgress stats={stats} />
         <DayRatingPicker rating={selectedRating} onSet={handleSetRating} />
-        <QuickAddEntry allEntries={logEntries} onAdd={handleAddEntry} />
+        <QuickAddEntry
+          allEntries={logEntries}
+          dayEntries={selectedEntries}
+          onAdd={handleAddEntry}
+        />
         <div className="rounded-md border border-edge-strong bg-card p-[18px]">
           <h3 className="mb-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-dim">
             {isSameDay(selectedDate, today) ? "Today's entries" : "Entries"}
           </h3>
-          <EntryList entries={selectedEntries} onDelete={handleDeleteEntry} />
+          <EntryList
+            entries={selectedEntries}
+            onDelete={handleDeleteEntry}
+            onSetFocusArea={handleSetFocusArea}
+          />
         </div>
       </div>
     </div>

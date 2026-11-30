@@ -12,11 +12,17 @@ import {
   YAxis,
 } from "recharts";
 import { LogEntryDTO, Pillar, PILLAR_OPTIONS } from "@/lib/types";
-import { addDays, dateKey, format } from "@/lib/dateUtils";
+import { differenceInCalendarDays } from "date-fns";
+import { addDays, dateKey, format, toLocalDate } from "@/lib/dateUtils";
 import { cn } from "@/lib/cn";
 
-const RANGES = [7, 14, 30] as const;
+// "all" spans from the earliest logged day through today.
+const RANGES = [7, 14, 30, "all"] as const;
 type Range = (typeof RANGES)[number];
+
+// Past this many days the per-point marks merge into a solid band, so the
+// lines carry the shape on their own and marks only appear on hover.
+const MAX_DOTTED_DAYS = 45;
 
 // "split" draws one line per pillar; "total" collapses them into a single line
 // of hours worked that day. The total is the app's own metric rather than any
@@ -117,13 +123,31 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
 
   const rows = useMemo<DayRow[]>(() => {
     const today = new Date();
+    const todayKey = dateKey(today);
     const byKey = new Map<string, DayRow>();
     const days: DayRow[] = [];
 
-    for (let i = range - 1; i >= 0; i--) {
+    let span: number;
+    if (range === "all") {
+      // Keys are yyyy-MM-dd, so string order is date order. Future-dated
+      // entries are ignored so the axis never runs past today.
+      let earliest = todayKey;
+      for (const entry of entries) {
+        const key = entry.date.slice(0, 10);
+        if (key < earliest) earliest = key;
+      }
+      span = differenceInCalendarDays(today, toLocalDate(earliest)) + 1;
+    } else {
+      span = range;
+    }
+    // Once the window crosses a year boundary, "MMM d" alone is ambiguous.
+    const crossesYear = addDays(today, -(span - 1)).getFullYear() !== today.getFullYear();
+    const labelFormat = crossesYear ? "MMM d ''yy" : "MMM d";
+
+    for (let i = span - 1; i >= 0; i--) {
       const day = addDays(today, -i);
       const key = dateKey(day);
-      const row = { key, label: format(day, "MMM d"), total: 0 } as DayRow;
+      const row = { key, label: format(day, labelFormat), total: 0 } as DayRow;
       // Zero is a real value here — an untouched pillar should read as a day on
       // the baseline, not as a gap in the line.
       for (const p of PILLAR_OPTIONS) row[p.value] = 0;
@@ -172,6 +196,7 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
   }, [rows]);
 
   const hasData = rows.some((row) => row.total > 0);
+  const showDots = rows.length <= MAX_DOTTED_DAYS;
 
   return (
     <div
@@ -207,7 +232,7 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
                   range === r ? "bg-flame text-panel" : "text-muted hover:text-ink"
                 )}
               >
-                {r}D
+                {r === "all" ? "All" : `${r}D`}
               </button>
             ))}
           </div>
@@ -224,7 +249,7 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
 
       {!hasData ? (
         <p className="py-16 text-center font-mono text-[11px] uppercase tracking-[0.1em] text-faint">
-          No time logged in the last {range} days
+          {range === "all" ? "No time logged yet" : `No time logged in the last ${range} days`}
         </p>
       ) : asTable ? (
         <div className="max-h-[300px] overflow-auto">
@@ -357,7 +382,7 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
                   strokeWidth={2}
                   isAnimationActive={false}
                   dot={({ cx, cy }) =>
-                    cx == null || cy == null ? (
+                    !showDots || cx == null || cy == null ? (
                       <g />
                     ) : (
                       <Mark shape="circle" cx={cx} cy={cy} color={TOTAL_COLOR} />
@@ -386,7 +411,7 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
                       strokeOpacity={opacity}
                       isAnimationActive={false}
                       dot={({ cx, cy }) =>
-                        cx == null || cy == null ? (
+                        !showDots || cx == null || cy == null ? (
                           <g />
                         ) : (
                           <g opacity={opacity}>

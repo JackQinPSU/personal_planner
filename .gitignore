@@ -55,3 +55,8 @@ next-env.d.ts
 
 # design handoff is committed as the extracted folder; the zip is a duplicate
 Dashboard animation directions.zip
+
+# local database backups and server logs
+*.db.backup*
+*.db-journal
+planner.log

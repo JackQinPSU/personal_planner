@@ -1,4 +1,11 @@
-import { ApplicationDTO, DayRatingDTO, Intensity, LogEntryDTO, Pillar, PILLAR_OPTIONS } from "@/lib/types";
+import {
+  ApplicationDTO,
+  DayRatingDTO,
+  intensityForMinutes,
+  LogEntryDTO,
+  Pillar,
+  PILLAR_OPTIONS,
+} from "@/lib/types";
 import { addDays, dateKey } from "@/lib/dateUtils";
 
 // Each submitted application counts as activity on the APPLICATIONS pillar,
@@ -13,10 +20,12 @@ export function applicationsToLogEntries(applications: ApplicationDTO[]): LogEnt
     id: `app-${a.id}`,
     date: a.appliedDate,
     pillar: "APPLICATIONS" as Pillar,
-    intensity: "MAINTAIN" as Intensity,
     task: `Applied — ${a.company}`,
     durationMinutes: MINUTES_PER_APPLICATION,
     output: a.role,
+    // Never a focus area: this is a pipeline event projected onto a pillar,
+    // not worked time, and the recap scoreboard drops it for that reason.
+    focusArea: null,
     createdAt: a.createdAt,
   }));
 }
@@ -25,6 +34,47 @@ export function applicationsToLogEntries(applications: ApplicationDTO[]): LogEnt
 // These are read-only in the ledger — they aren't rows in the log_entries table.
 export function isApplicationEntry(entry: LogEntryDTO): boolean {
   return entry.id.startsWith("app-");
+}
+
+// Synthetic entries: read-only, never a focus area, and linked back to the
+// page that owns them rather than deletable from the ledger.
+export function isDerivedEntry(entry: LogEntryDTO): boolean {
+  return isApplicationEntry(entry);
+}
+
+export function derivedEntryMeta(entry: LogEntryDTO): { badge: string; href: string } | null {
+  if (isApplicationEntry(entry)) return { badge: "Applied", href: "/applications" };
+  return null;
+}
+
+// Every read-time activity entry the ledger views merge with real sessions.
+export function activityLogEntries(applications: ApplicationDTO[]): LogEntryDTO[] {
+  return applicationsToLogEntries(applications);
+}
+
+export interface PillarDayTotal {
+  dayKey: string;
+  pillar: Pillar;
+  minutes: number;
+}
+
+export function pillarDayKey(dayKey: string, pillar: Pillar): string {
+  return `${dayKey}::${pillar}`;
+}
+
+// Minutes per pillar per day — the unit push/maintain is decided on. Intensity
+// is a property of the pillar's whole day, not of a single session: two 30-min
+// sessions on Fundamentals are one push, not two maintains.
+export function pillarDayTotals(entries: LogEntryDTO[]): Map<string, PillarDayTotal> {
+  const totals = new Map<string, PillarDayTotal>();
+  for (const entry of entries) {
+    const dayKey = entry.date.slice(0, 10);
+    const key = pillarDayKey(dayKey, entry.pillar);
+    const cur = totals.get(key) ?? { dayKey, pillar: entry.pillar, minutes: 0 };
+    cur.minutes += entry.durationMinutes;
+    totals.set(key, cur);
+  }
+  return totals;
 }
 
 export function activeDateKeys(
@@ -55,8 +105,10 @@ export interface PillarWeekStat {
   pillar: Pillar;
   hours: number;
   sessions: number;
-  pushSessions: number;
-  maintainSessions: number;
+  // Days in the window the pillar crossed the push threshold, and days it was
+  // only kept alive — derived from each day's total, never from a session.
+  pushDays: number;
+  maintainDays: number;
 }
 
 // Always returns all 5 pillars, in canonical order, even at zero hours —
@@ -67,18 +119,24 @@ export function weeklyPillarStats(entries: LogEntryDTO[], days: Date[]): PillarW
   const stats = new Map<Pillar, PillarWeekStat>(
     PILLAR_OPTIONS.map((p) => [
       p.value,
-      { pillar: p.value, hours: 0, sessions: 0, pushSessions: 0, maintainSessions: 0 },
+      { pillar: p.value, hours: 0, sessions: 0, pushDays: 0, maintainDays: 0 },
     ])
   );
 
-  for (const entry of entries) {
-    if (!keys.has(entry.date.slice(0, 10))) continue;
+  const inWindow = entries.filter((e) => keys.has(e.date.slice(0, 10)));
+
+  for (const entry of inWindow) {
     const stat = stats.get(entry.pillar);
     if (!stat) continue;
     stat.hours += entry.durationMinutes / 60;
     stat.sessions += 1;
-    if (entry.intensity === "PUSH") stat.pushSessions += 1;
-    else stat.maintainSessions += 1;
+  }
+
+  for (const total of pillarDayTotals(inWindow).values()) {
+    const stat = stats.get(total.pillar);
+    if (!stat) continue;
+    if (intensityForMinutes(total.minutes) === "PUSH") stat.pushDays += 1;
+    else stat.maintainDays += 1;
   }
 
   return PILLAR_OPTIONS.map((p) => stats.get(p.value)!);
@@ -96,43 +154,37 @@ export interface DayIntensityBreakdown {
   totalMinutes: number;
 }
 
-// What a day actually was, split by the intensity recorded on each session.
-// This is a plain read of the log — nothing here is a suggestion, so a pillar
-// only shows up once it has been worked on, and it can show up under both
-// headings if the day held a push *and* a maintenance session for it.
+// What a day actually was, split by how much time each pillar got. This is a
+// plain read of the log — nothing here is a suggestion, so a pillar only shows
+// up once it has been worked on, and it lands under exactly one heading: its
+// sessions are summed first, then the total decides push or maintain.
 export function dayIntensityBreakdown(
   entries: LogEntryDTO[],
   date: Date
 ): DayIntensityBreakdown {
   const key = dateKey(date);
-  const buckets = new Map<Intensity, Map<Pillar, PillarDayActual>>([
-    ["PUSH", new Map()],
-    ["MAINTAIN", new Map()],
-  ]);
+  const byPillar = new Map<Pillar, PillarDayActual>();
   let totalMinutes = 0;
 
   for (const entry of entries) {
     if (entry.date.slice(0, 10) !== key) continue;
-    const bucket = buckets.get(entry.intensity);
-    if (!bucket) continue;
-    const cur = bucket.get(entry.pillar) ?? { pillar: entry.pillar, minutes: 0, sessions: 0 };
+    const cur = byPillar.get(entry.pillar) ?? { pillar: entry.pillar, minutes: 0, sessions: 0 };
     cur.minutes += entry.durationMinutes;
     cur.sessions += 1;
-    bucket.set(entry.pillar, cur);
+    byPillar.set(entry.pillar, cur);
     totalMinutes += entry.durationMinutes;
   }
 
   // Heaviest first, ties on canonical pillar order so the same day always
   // renders the same way.
   const order = new Map(PILLAR_OPTIONS.map((p, i) => [p.value, i]));
-  const ranked = (bucket: Map<Pillar, PillarDayActual>) =>
-    [...bucket.values()].sort(
-      (a, b) => b.minutes - a.minutes || order.get(a.pillar)! - order.get(b.pillar)!
-    );
+  const ranked = [...byPillar.values()].sort(
+    (a, b) => b.minutes - a.minutes || order.get(a.pillar)! - order.get(b.pillar)!
+  );
 
   return {
-    push: ranked(buckets.get("PUSH")!),
-    maintain: ranked(buckets.get("MAINTAIN")!),
+    push: ranked.filter((a) => intensityForMinutes(a.minutes) === "PUSH"),
+    maintain: ranked.filter((a) => intensityForMinutes(a.minutes) === "MAINTAIN"),
     totalMinutes,
   };
 }

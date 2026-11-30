@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Flame } from "lucide-react";
 import { useApplications, useLogEntries } from "@/lib/hooks";
 import { PILLAR_OPTIONS } from "@/lib/types";
-import { applicationsToLogEntries } from "@/lib/ledgerStats";
+import { activityLogEntries } from "@/lib/ledgerStats";
 import { buildPillarGrid, cellStyle, GridCell, PillarGrid } from "@/lib/contributionGrid";
 
 const CELL = 11; // px, square side
@@ -151,10 +151,10 @@ export default function ReviewPage() {
   const { applications } = useApplications();
   const today = useMemo(() => new Date(), []);
 
-  // Applications count as activity on the APPLICATIONS pillar, on their
-  // applied date — so submitting one lights up its cell here.
+  // Applications count as activity on the APPLICATIONS pillar on their dates —
+  // so logging one lights up its cell.
   const entries = useMemo(
-    () => [...logEntries, ...applicationsToLogEntries(applications)],
+    () => [...logEntries, ...activityLogEntries(applications)],
     [logEntries, applications]
   );
 

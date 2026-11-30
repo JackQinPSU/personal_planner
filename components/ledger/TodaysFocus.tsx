@@ -63,7 +63,8 @@ function ActualRow({
 /**
  * The day's push and maintain, read straight off the logged sessions — never a
  * recommendation. A pillar appears here only after it has actually been worked
- * on, under whichever intensity the session was logged at.
+ * on, on the side its total time for the day puts it: keep logging into a
+ * pillar and it moves from maintain to push on its own.
  */
 export function TodaysFocus({
   breakdown,
@@ -81,7 +82,7 @@ export function TodaysFocus({
           </h3>
           <span
             className="inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.12em] text-faint"
-            title="Read from the sessions logged on this day"
+            title="Each pillar's sessions are summed for the day; an hour or more makes it a push"
           >
             <Activity size={10} />
             Logged
@@ -94,15 +95,15 @@ export function TodaysFocus({
       <div className="space-y-3.5">
         <ActualRow
           label="Push"
-          hint="pillars you pushed on"
+          hint="1h+ on the pillar"
           actuals={breakdown.push}
-          empty={isToday ? "No push logged yet today" : "No push logged"}
+          empty={isToday ? "Nothing past an hour yet today" : "Nothing past an hour"}
         />
         <ActualRow
           label="Maintain"
-          hint="pillars you kept alive"
+          hint="under 1h — kept alive"
           actuals={breakdown.maintain}
-          empty={isToday ? "No maintenance logged yet today" : "No maintenance logged"}
+          empty={isToday ? "Nothing kept alive yet today" : "Nothing kept alive"}
           dim
         />
       </div>

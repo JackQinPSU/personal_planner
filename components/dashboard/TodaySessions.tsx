@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { LogEntryDTO, pillarMeta } from "@/lib/types";
 import { dateKey } from "@/lib/dateUtils";
-import { isApplicationEntry } from "@/lib/ledgerStats";
+import { derivedEntryMeta } from "@/lib/ledgerStats";
 
 function formatDuration(minutes: number): string {
   if (minutes < 60) return `${minutes}m`;
@@ -45,7 +45,7 @@ export function TodaySessions({ entries }: { entries: LogEntryDTO[] }) {
         <div className="flex flex-col gap-[7px]">
           {rows.map((e, i) => {
             const meta = pillarMeta(e.pillar);
-            const fromApplication = isApplicationEntry(e);
+            const derived = derivedEntryMeta(e);
             return (
               <div
                 key={e.id}
@@ -64,7 +64,7 @@ export function TodaySessions({ entries }: { entries: LogEntryDTO[] }) {
                 </span>
                 <span className="truncate text-[13px] text-ink-2">{e.task}</span>
                 <span className="ml-auto shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] text-dim">
-                  {fromApplication ? "Applied" : formatDuration(e.durationMinutes)}
+                  {derived ? `${derived.badge} · ${formatDuration(e.durationMinutes)}` : formatDuration(e.durationMinutes)}
                 </span>
               </div>
             );

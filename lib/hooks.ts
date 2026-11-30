@@ -1,13 +1,15 @@
 import useSWR from "swr";
 import {
   ApplicationDTO,
-  CandidateDTO,
   CategoryDTO,
   DailyPlanDTO,
   DayRatingDTO,
   EventDTO,
+  FocusResultDTO,
+  FocusTargetDTO,
   LogEntryDTO,
-  NetworkingInboxDTO,
+  RecapNoteDTO,
+  RecapPeriod,
   TodoDTO,
 } from "@/lib/types";
 
@@ -47,8 +49,14 @@ export function useDayRatings(from?: string, to?: string) {
   return { dayRatings: data ?? [], error, isLoading, mutate };
 }
 
-export function useTodos() {
-  const { data, error, isLoading, mutate } = useSWR<TodoDTO[]>("/api/todos", fetcher);
+// The API returns open items only unless asked for the history (see
+// app/api/todos/route.ts). The default key stays exactly "/api/todos" so the
+// dashboard's cache entry and its mutate calls are untouched.
+export function useTodos(includeDone = false) {
+  const { data, error, isLoading, mutate } = useSWR<TodoDTO[]>(
+    includeDone ? "/api/todos?done=1" : "/api/todos",
+    fetcher
+  );
   return { todos: data ?? [], error, isLoading, mutate };
 }
 
@@ -58,24 +66,29 @@ export function useDailyPlans(from?: string, to?: string) {
   return { dailyPlans: data ?? [], error, isLoading, mutate };
 }
 
-export function useCandidates(applicationId: string | null) {
-  const key = applicationId
-    ? `/api/networking/applications/${applicationId}/candidates`
-    : null;
-  const { data, error, isLoading, mutate } = useSWR<CandidateDTO[]>(key, fetcher);
-  return { candidates: data ?? [], error, isLoading, mutate };
-}
-
-export function useNetworkingInbox() {
-  const { data, error, isLoading, mutate } = useSWR<NetworkingInboxDTO>(
-    "/api/networking/inbox",
+// Weekly focus-area goals. Rows only exist for edited areas — callers layer
+// them over the defaults with resolveTargets(), so `[]` is a valid answer.
+export function useFocusTargets() {
+  const { data, error, isLoading, mutate } = useSWR<FocusTargetDTO[]>(
+    "/api/focus-targets",
     fetcher
   );
-  return {
-    candidates: data?.candidates ?? [],
-    emptyApplications: data?.emptyApplications ?? [],
-    error,
-    isLoading,
-    mutate,
-  };
+  return { focusTargets: data ?? [], error, isLoading, mutate };
 }
+
+export function useFocusResults(period: RecapPeriod, startKey: string) {
+  const { data, error, isLoading, mutate } = useSWR<FocusResultDTO[]>(
+    `/api/focus-results?period=${period}&start=${startKey}`,
+    fetcher
+  );
+  return { focusResults: data ?? [], error, isLoading, mutate };
+}
+
+export function useRecapNote(period: RecapPeriod, startKey: string) {
+  const { data, error, isLoading, mutate } = useSWR<RecapNoteDTO[]>(
+    `/api/recap-notes?period=${period}&start=${startKey}`,
+    fetcher
+  );
+  return { recapNote: data?.[0] ?? null, error, isLoading, mutate };
+}
+

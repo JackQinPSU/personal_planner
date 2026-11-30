@@ -1,14 +1,30 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
-import { INTENSITY_OPTIONS, Intensity, LogEntryDTO, PILLAR_OPTIONS, Pillar } from "@/lib/types";
+import {
+  FOCUS_AREA_OPTIONS,
+  FocusArea,
+  intensityForMinutes,
+  intensityMeta,
+  LogEntryDTO,
+  PILLAR_OPTIONS,
+  Pillar,
+  pillarMeta,
+  PUSH_THRESHOLD_MINUTES,
+} from "@/lib/types";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { cn } from "@/lib/cn";
 
 const DURATION_PRESETS = [15, 30, 60, 90, 150];
 
-function recentTasks(entries: LogEntryDTO[], pillar: Pillar): string[] {
+export function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes}m`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+}
+
+export function recentTasks(entries: LogEntryDTO[], pillar: Pillar): string[] {
   const counts = new Map<string, { count: number; last: string }>();
   for (const e of entries) {
     if (e.pillar !== pillar) continue;
@@ -25,25 +41,31 @@ function recentTasks(entries: LogEntryDTO[], pillar: Pillar): string[] {
 
 export function QuickAddEntry({
   allEntries,
+  dayEntries,
   onAdd,
 }: {
   allEntries: LogEntryDTO[];
+  // Everything already logged on the day being edited, so the form can show
+  // where this session lands the pillar. Includes application-derived entries.
+  dayEntries: LogEntryDTO[];
   onAdd: (data: {
     pillar: Pillar;
-    intensity: Intensity;
     task: string;
     durationMinutes: number;
     output: string | null;
+    focusArea: FocusArea | null;
   }) => Promise<void>;
 }) {
-  // Nothing here is pre-picked from a recommendation: pillar and intensity are
-  // plain defaults the user overrides per session, because what lands in the
-  // log is what the day's push/maintain view reports back.
+  // Nothing here is pre-picked from a recommendation, and there is no intensity
+  // to pick: push vs. maintain falls out of the day's total on the pillar.
   const [pillar, setPillar] = useState<Pillar>("FUNDAMENTALS");
-  const [intensity, setIntensity] = useState<Intensity>("MAINTAIN");
   const [task, setTask] = useState("");
   const [duration, setDuration] = useState(30);
   const [output, setOutput] = useState("");
+  // Focus area stays off unless it is chosen. Picking a pillar never picks one:
+  // plenty of Fundamentals work is not AI Infra learning, and a goal that
+  // auto-fills is a goal that lies.
+  const [focusArea, setFocusArea] = useState<FocusArea | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const suggestions = useMemo(() => recentTasks(allEntries, pillar), [allEntries, pillar]);
@@ -55,20 +77,32 @@ export function QuickAddEntry({
     try {
       await onAdd({
         pillar,
-        intensity,
         task: task.trim(),
         durationMinutes: duration,
         output: output.trim() || null,
+        focusArea,
       });
       setTask("");
       setOutput("");
       setDuration(30);
+      setFocusArea(null);
     } finally {
       setSubmitting(false);
     }
   }
 
-  const activeHint = INTENSITY_OPTIONS.find((o) => o.value === intensity)?.hint;
+  // Where this session leaves the pillar for the day. Same rule the ledger
+  // reads back, so the form never promises an intensity the log won't show.
+  const loggedOnPillar = useMemo(
+    () =>
+      dayEntries
+        .filter((e) => e.pillar === pillar)
+        .reduce((sum, e) => sum + e.durationMinutes, 0),
+    [dayEntries, pillar]
+  );
+  const projectedMinutes = loggedOnPillar + duration;
+  const projectedIntensity = intensityForMinutes(projectedMinutes);
+  const minutesToPush = PUSH_THRESHOLD_MINUTES - projectedMinutes;
 
   return (
     <form onSubmit={handleSubmit} className="rounded-md border border-edge-strong bg-card p-[18px]">
@@ -93,24 +127,24 @@ export function QuickAddEntry({
         ))}
       </div>
 
+      {/* Read-only: intensity is decided by the day's total on this pillar, so
+          this shows where the session lands it rather than asking. */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded border border-edge-strong bg-inset p-0.5">
-          {INTENSITY_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              title={opt.hint}
-              onClick={() => setIntensity(opt.value)}
-              className={cn(
-                "rounded-sm px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors",
-                intensity === opt.value ? "bg-flame text-panel" : "text-muted hover:text-ink"
-              )}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-dim">{activeHint}</span>
+        <span
+          className="inline-flex items-center rounded-sm px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]"
+          style={
+            projectedIntensity === "PUSH"
+              ? { background: "#fb923c", color: "#131417" }
+              : { border: "1px solid #2a2c33", color: "#8b90a0" }
+          }
+        >
+          {intensityMeta(projectedIntensity).label}
+        </span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-dim">
+          {formatDuration(projectedMinutes)} on {pillarMeta(pillar).label} this day
+          {projectedIntensity === "MAINTAIN" &&
+            ` — ${formatDuration(minutesToPush)} more makes it a push`}
+        </span>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -155,6 +189,44 @@ export function QuickAddEntry({
             {d}m
           </button>
         ))}
+      </div>
+
+      {/* Focus area — optional, independent of the pillar, and never inferred
+          from it. "None" is the default and a perfectly good answer. */}
+      <div className="mt-3">
+        <p className="mb-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-dim">
+          Focus area <span className="text-ghost">— counts toward the recap goals</span>
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFocusArea(null)}
+            className="rounded-full border px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] transition-[border-color,background,color] duration-150"
+            style={
+              focusArea === null
+                ? { borderColor: "#6b7080", background: "#1c1e24", color: "#c7cad2" }
+                : { borderColor: "#2a2c33", background: "#0f1013", color: "#6b7080" }
+            }
+          >
+            None
+          </button>
+          {FOCUS_AREA_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setFocusArea(opt.value)}
+              title={`${opt.label} — usually logged under ${pillarMeta(opt.pillarHome).label}`}
+              className="rounded-full border px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] transition-[border-color,background,color] duration-150"
+              style={
+                focusArea === opt.value
+                  ? { borderColor: opt.color, background: `${opt.color}26`, color: opt.color }
+                  : { borderColor: "#2a2c33", background: "#0f1013", color: "#6b7080" }
+              }
+            >
+              {opt.short}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="mt-3">

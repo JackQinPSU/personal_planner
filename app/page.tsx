@@ -12,7 +12,7 @@ import { TimeByPillarChart } from "@/components/dashboard/TimeByPillarChart";
 import { DailyTimeChart } from "@/components/dashboard/DailyTimeChart";
 import { LedgerCard } from "@/components/dashboard/LedgerCard";
 import { MomentumBar } from "@/components/dashboard/MomentumBar";
-import { applicationsToLogEntries } from "@/lib/ledgerStats";
+import { activityLogEntries } from "@/lib/ledgerStats";
 
 export default function Home() {
   const { applications, isLoading: loadingApps } = useApplications();
@@ -50,10 +50,10 @@ export default function Home() {
     await mutateTodos();
   }
 
-  // Applications count as APPLICATIONS-pillar activity on their applied date,
-  // so the ledger-driven sections below see them alongside real log sessions.
+  // Applications count as pillar activity on their dates, so the
+  // ledger-driven sections below see them alongside real sessions.
   const activity = useMemo(
-    () => [...logEntries, ...applicationsToLogEntries(applications)],
+    () => [...logEntries, ...activityLogEntries(applications)],
     [logEntries, applications]
   );
 
@@ -80,7 +80,11 @@ export default function Home() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <MomentumBar logEntries={logEntries} applications={applications} dayRatings={dayRatings} />
+          <MomentumBar
+            logEntries={logEntries}
+            applications={applications}
+            dayRatings={dayRatings}
+          />
 
           <TodoList
             todos={todos}
@@ -105,7 +109,11 @@ export default function Home() {
             <StatsCards applications={applications} />
           </section>
 
-          <LedgerCard logEntries={logEntries} dayRatings={dayRatings} applications={applications} />
+          <LedgerCard
+            logEntries={logEntries}
+            dayRatings={dayRatings}
+            applications={applications}
+          />
 
           <DailyTimeChart entries={activity} />
 

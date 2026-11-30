@@ -23,22 +23,41 @@ enum ApplicationStatus {
   GHOSTED
 }
 
-// Drives how much networking research an application receives.
 enum Priority {
   HIGH
   MEDIUM
   LOW
 }
 
-// Lifecycle of a networking candidate, reviewed by the user. Nothing is ever
-// contacted automatically — every transition past PENDING is a human action.
-enum CandidateStatus {
-  PENDING
-  APPROVED
-  REJECTED
-  CONTACTED
-  REPLIED
-  BLOCKED
+// What a networking contact is to you. Descriptive only — used to filter and
+// to read the list at a glance, never to drive any logic.
+enum ContactKind {
+  RECRUITER
+  ENGINEER
+  HIRING_MANAGER
+  ALUM
+  PEER
+  OTHER
+}
+
+// Who moved in a touchpoint. SENT = you reached out, RECEIVED = they wrote
+// back, MET = a live conversation (call, coffee chat, event) that both sides
+// were in.
+enum TouchDirection {
+  SENT
+  RECEIVED
+  MET
+}
+
+enum TouchChannel {
+  LINKEDIN_INVITE
+  LINKEDIN
+  EMAIL
+  TEXT
+  CALL
+  COFFEE
+  EVENT
+  OTHER
 }
 
 // Stage an application reached before being rejected (or withdrawn/ghosted),
@@ -64,43 +83,55 @@ model Application {
   status            ApplicationStatus @default(APPLIED)
   rejectedAtStage   PipelineStage?
   priority          Priority          @default(MEDIUM)
-  networkingEnabled Boolean           @default(true)
-  candidates        Candidate[]
+  contacts          Contact[]
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 }
 
-// A person the networking pipeline surfaced for a specific application.
-// Every factual field is backed by public source URLs (stored in `sources`
-// and per-claim in `similarities`); unsourced claims are dropped upstream.
-model Candidate {
-  id              String          @id @default(cuid())
-  applicationId   String
-  application     Application     @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  name            String
-  currentRole     String?
-  currentCompany  String?
-  contactCategory String // recruiter | alumnus | engineer | hiring_manager | recent_intern | other
-  summary         String?
-  relevanceReason String?
-  similarities    String          @default("[]") // JSON: [{ claim, sourceUrl }]
-  sources         String          @default("[]") // JSON: string[]
-  publicEmail     String?
-  confidence      Float           @default(0)
-  score           Int             @default(0)
-  scoreReason     String?
-  linkedinNote    String?
-  followUp        String?
-  coldEmail       String?
-  status          CandidateStatus @default(PENDING)
-  contactedAt     DateTime?
-  repliedAt       DateTime?
-  identityKey     String // normalized "name|company" for dedup + do-not-suggest
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+// A person you are networking with. The relationship's stage and "whose move
+// is it" are not stored: both are derived at read time from the touch log
+// (see lib/contacts.ts), so logging a reply is the only update needed.
+// The three nullable dates are the only hand-set state.
+model Contact {
+  id            String       @id @default(cuid())
+  name          String
+  company       String?
+  role          String?
+  kind          ContactKind  @default(OTHER)
+  linkedinUrl   String?
+  email         String?
+  source        String? // how you found them: "career fair", "alum list", ...
+  notes         String?
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  // They referred you. A milestone the log can't express on its own.
+  referredAt    DateTime?
+  // "Remind me on" override for the derived follow-up date. Cleared whenever a
+  // new touch is logged, because the derived date is right again after that.
+  followUpOn    DateTime?
+  // Closed out: not pursuing, or gone cold. Keeps the history, leaves the queue.
+  archivedAt    DateTime?
+  touches       Touch[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   @@index([applicationId])
-  @@index([identityKey])
+}
+
+// One message or conversation with a contact. `date` is a calendar day stored
+// as midnight, like every other date here; same-day order falls back to
+// createdAt.
+model Touch {
+  id        String         @id @default(cuid())
+  contactId String
+  contact   Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  date      DateTime
+  direction TouchDirection
+  channel   TouchChannel
+  note      String? // what was said
+  createdAt DateTime       @default(now())
+
+  @@index([contactId])
 }
 
 model Category {
@@ -112,23 +143,39 @@ model Category {
 }
 
 model Event {
-  id         String    @id @default(cuid())
+  id         String   @id @default(cuid())
   title      String
   notes      String?
   categoryId String
-  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   startDate  DateTime
   endDate    DateTime
   startTime  String?
   endTime    String?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 enum DayRatingValue {
   ROUGH
   OK
   GOOD
+}
+
+// The three focus areas the recap scoreboard grades, tracked *independently*
+// of the five pillars. A Fundamentals or Experience session does not imply a
+// focus area: only an explicit assignment counts toward these goals, so older
+// unclassified sessions stay out of the numbers until backfilled.
+enum FocusArea {
+  ai_infra
+  open_source
+  sat_research
+}
+
+// Which scoreboard a manual result/note belongs to.
+enum RecapPeriod {
+  WEEK
+  MONTH
 }
 
 // The 5 career pillars: push 1-2 deeply each day, maintain the rest.
@@ -140,20 +187,28 @@ enum Pillar {
   NETWORKING
 }
 
-enum Intensity {
-  PUSH
-  MAINTAIN
-}
-
+// A session records what was worked on and for how long. Push vs. maintain is
+// not stored: it is derived at read time from the day's total minutes on the
+// pillar, so logging more time on a pillar can turn that day into a push.
 model LogEntry {
-  id              String    @id @default(cuid())
+  id              String     @id @default(cuid())
   date            DateTime
   pillar          Pillar
-  intensity       Intensity
   task            String
   durationMinutes Int
   output          String?
-  createdAt       DateTime  @default(now())
+  // Optional and never inferred. Null means "not counted toward any focus-area
+  // goal" — which is exactly what every pre-existing session stays until it is
+  // backfilled by hand.
+  focusArea       FocusArea?
+  // When the work actually happened. Null on entries logged before these
+  // existed, or logged for a past day without times. durationMinutes is the
+  // time actually worked, so with pauses it can be less than endedAt - startedAt.
+  startedAt       DateTime?
+  endedAt         DateTime?
+  createdAt       DateTime   @default(now())
+
+  @@index([focusArea])
 }
 
 model DayRating {
@@ -199,4 +254,45 @@ model WeeklyReview {
   nextWeekSecondary Pillar?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+}
+
+// The weekly hour goal for one focus area. One row per area, editable in
+// Settings; a missing row falls back to the seeded default (8 / 3 / 7).
+model FocusTarget {
+  focusArea   FocusArea @id
+  weeklyHours Float
+  updatedAt   DateTime  @updatedAt
+}
+
+// One short manual result per focus area per period — the "what did the time
+// actually produce" half of the scoreboard. Deliberately three small fields,
+// not a journal.
+model FocusResult {
+  id          String      @id @default(cuid())
+  period      RecapPeriod
+  // Monday for a week, the 1st for a month, stored like every other date in
+  // this schema: midnight of that calendar day.
+  periodStart DateTime
+  focusArea   FocusArea
+  deliverable String?
+  blocker     String?
+  nextAction  String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([period, periodStart, focusArea])
+  @@index([period, periodStart])
+}
+
+// Period-level note that is not tied to a single focus area: what changes next
+// period. Monthly recap uses it for "goals / adjustments for next month".
+model RecapNote {
+  id          String      @id @default(cuid())
+  period      RecapPeriod
+  periodStart DateTime
+  nextPeriod  String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([period, periodStart])
 }

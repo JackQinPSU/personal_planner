@@ -17,7 +17,10 @@ export const pipelineStageEnum = z.enum(["APPLIED", "OA", "ROUND1", "ROUND2", "F
 
 export const priorityEnum = z.enum(["HIGH", "MEDIUM", "LOW"]);
 
-export const applicationCreateSchema = z.object({
+// Defaults live only on the create schema. Zod 4 still fills a .default() inside
+// .partial(), so deriving the update schema from defaulted fields would silently
+// reset status/priority on every PATCH that omits them.
+const applicationFields = z.object({
   company: z.string().min(1),
   role: z.string().min(1),
   location: z.string().optional().nullable(),
@@ -26,29 +29,17 @@ export const applicationCreateSchema = z.object({
   jobDescription: z.string().optional().nullable(),
   season: z.string().optional().nullable(),
   appliedDate: z.string().min(1),
-  status: applicationStatusEnum.default("APPLIED"),
+  status: applicationStatusEnum,
   rejectedAtStage: pipelineStageEnum.optional().nullable(),
+  priority: priorityEnum,
+});
+
+export const applicationCreateSchema = applicationFields.extend({
+  status: applicationStatusEnum.default("APPLIED"),
   priority: priorityEnum.default("MEDIUM"),
-  networkingEnabled: z.boolean().default(true),
 });
 
-export const applicationUpdateSchema = applicationCreateSchema.partial();
-
-export const candidateStatusEnum = z.enum([
-  "PENDING",
-  "APPROVED",
-  "REJECTED",
-  "CONTACTED",
-  "REPLIED",
-  "BLOCKED",
-]);
-
-export const candidateUpdateSchema = z.object({
-  status: candidateStatusEnum.optional(),
-  linkedinNote: z.string().optional().nullable(),
-  followUp: z.string().optional().nullable(),
-  coldEmail: z.string().optional().nullable(),
-});
+export const applicationUpdateSchema = applicationFields.partial();
 
 export const categoryCreateSchema = z.object({
   name: z.string().min(1),
@@ -79,18 +70,39 @@ export const pillarEnum = z.enum([
   "NETWORKING",
 ]);
 
-export const intensityEnum = z.enum(["PUSH", "MAINTAIN"]);
+export const focusAreaEnum = z.enum(["ai_infra", "open_source", "sat_research"]);
 
-export const logEntryCreateSchema = z.object({
+export const recapPeriodEnum = z.enum(["WEEK", "MONTH"]);
+
+// No intensity field: push vs. maintain is derived from the day's total time
+// on the pillar (see intensityForMinutes), never submitted with a session.
+// `focusArea` is the opposite — it is never derived. Omitting it (or sending
+// null) leaves the session unclassified and out of every focus-area goal.
+const logEntryFields = z.object({
   date: z.string().min(1),
   pillar: pillarEnum,
-  intensity: intensityEnum,
   task: z.string().min(1),
   durationMinutes: z.number().int().positive(),
   output: z.string().optional().nullable(),
+  focusArea: focusAreaEnum.optional().nullable(),
+  // ISO timestamps of when the work happened. Optional: a session logged for a
+  // past day may not know them.
+  startedAt: z.iso.datetime({ offset: true }).optional().nullable(),
+  endedAt: z.iso.datetime({ offset: true }).optional().nullable(),
 });
 
-export const logEntryUpdateSchema = logEntryCreateSchema.partial();
+function endsAfterStart(data: { startedAt?: string | null; endedAt?: string | null }) {
+  if (!data.startedAt || !data.endedAt) return true;
+  return new Date(data.endedAt) >= new Date(data.startedAt);
+}
+
+const endAfterStartMessage = { message: "endedAt must not be before startedAt", path: ["endedAt"] };
+
+export const logEntryCreateSchema = logEntryFields.refine(endsAfterStart, endAfterStartMessage);
+
+export const logEntryUpdateSchema = logEntryFields
+  .partial()
+  .refine(endsAfterStart, endAfterStartMessage);
 
 export const todoCreateSchema = z.object({
   text: z.string().min(1),
@@ -122,3 +134,36 @@ export const weeklyReviewUpsertSchema = z.object({
   nextWeekPrimary: pillarEnum.optional().nullable(),
   nextWeekSecondary: pillarEnum.optional().nullable(),
 });
+
+// Weekly hour goal for one focus area. Capped at a week's worth of hours so a
+// typo cannot make every period unreachable; 0 disables the area's goal.
+export const focusTargetUpdateSchema = z.object({
+  focusArea: focusAreaEnum,
+  weeklyHours: z.number().min(0).max(168),
+});
+
+export const focusTargetsUpdateSchema = z.object({
+  targets: z.array(focusTargetUpdateSchema).min(1),
+});
+
+// One short result per focus area per period. Length-capped on purpose: this
+// is a scoreboard annotation, not a journal.
+export const RESULT_FIELD_MAX = 160;
+
+export const focusResultUpsertSchema = z.object({
+  period: recapPeriodEnum,
+  periodStart: z.string().min(1),
+  focusArea: focusAreaEnum,
+  deliverable: z.string().max(RESULT_FIELD_MAX).optional().nullable(),
+  blocker: z.string().max(RESULT_FIELD_MAX).optional().nullable(),
+  nextAction: z.string().max(RESULT_FIELD_MAX).optional().nullable(),
+});
+
+export const RECAP_NOTE_MAX = 400;
+
+export const recapNoteUpsertSchema = z.object({
+  period: recapPeriodEnum,
+  periodStart: z.string().min(1),
+  nextPeriod: z.string().max(RECAP_NOTE_MAX).optional().nullable(),
+});
+

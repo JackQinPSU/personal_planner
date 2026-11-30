@@ -25,9 +25,14 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { date, ...rest } = parsed.data;
+  const { date, startedAt, endedAt, ...rest } = parsed.data;
   const entry = await prisma.logEntry.create({
-    data: { ...rest, date: new Date(date) },
+    data: {
+      ...rest,
+      date: new Date(date),
+      startedAt: startedAt ? new Date(startedAt) : null,
+      endedAt: endedAt ? new Date(endedAt) : null,
+    },
   });
   return NextResponse.json(entry, { status: 201 });
 }
