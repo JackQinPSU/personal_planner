@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import { Table2, LineChart as LineChartIcon } from "lucide-react";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -197,6 +197,9 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
 
   const hasData = rows.some((row) => row.total > 0);
   const showDots = rows.length <= MAX_DOTTED_DAYS;
+  // A pillar with nothing logged in the window would only trace the baseline
+  // and bury it under markers; it stays in the legend (at 0h) but isn't drawn.
+  const plotted = PILLAR_OPTIONS.filter((p) => (totals.get(p.value) ?? 0) > 0);
 
   return (
     <div
@@ -204,7 +207,7 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
       style={{ animationDelay: "0.18s" }}
     >
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-dim">
+        <h3 className="whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-dim">
           Time Per Day
         </h3>
         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -300,8 +303,20 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
       ) : (
         <div className="h-[270px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={rows} margin={{ top: 6, right: 10, bottom: 0, left: -14 }}>
-              <CartesianGrid stroke="#22242b" strokeWidth={1} vertical={false} />
+            <AreaChart data={rows} margin={{ top: 10, right: 10, bottom: 0, left: -14 }}>
+              <defs>
+                {/* Fills fade to nothing at the baseline so overlapping
+                    series tint the plot without muddying each other. */}
+                {[{ id: "total", color: TOTAL_COLOR }, ...PILLAR_OPTIONS.map((p) => ({ id: p.value, color: p.color }))].map(
+                  (g) => (
+                    <linearGradient key={g.id} id={`dtc-fill-${g.id}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={g.color} stopOpacity={0.32} />
+                      <stop offset="100%" stopColor={g.color} stopOpacity={0} />
+                    </linearGradient>
+                  )
+                )}
+              </defs>
+              <CartesianGrid stroke="#22242b" strokeDasharray="3 5" strokeWidth={1} vertical={false} />
               <XAxis
                 dataKey="label"
                 tick={{ fill: "#6b7080", fontSize: 10 }}
@@ -374,15 +389,18 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
                 }}
               />
               {mode === "total" ? (
-                <Line
-                  type="linear"
+                <Area
+                  type="monotone"
                   dataKey="total"
                   name="Total"
                   stroke={TOTAL_COLOR}
                   strokeWidth={2}
-                  isAnimationActive={false}
-                  dot={({ cx, cy }) =>
-                    !showDots || cx == null || cy == null ? (
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="url(#dtc-fill-total)"
+                  animationDuration={500}
+                  dot={({ cx, cy, payload }) =>
+                    !showDots || cx == null || cy == null || !(payload as DayRow).total ? (
                       <g />
                     ) : (
                       <Mark shape="circle" cx={cx} cy={cy} color={TOTAL_COLOR} />
@@ -397,21 +415,31 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
                   }
                 />
               ) : (
-                PILLAR_OPTIONS.map((p) => {
+                plotted.map((p) => {
                   const dimmed = active !== null && active !== p.value;
+                  const focused = active === p.value;
                   const opacity = dimmed ? DIM_OPACITY : 1;
                   return (
-                    <Line
+                    <Area
                       key={p.value}
-                      type="linear"
+                      type="monotone"
                       dataKey={p.value}
                       name={p.label}
                       stroke={p.color}
-                      strokeWidth={2}
+                      strokeWidth={focused ? 2.5 : 2}
                       strokeOpacity={opacity}
-                      isAnimationActive={false}
-                      dot={({ cx, cy }) =>
-                        !showDots || cx == null || cy == null ? (
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill={`url(#dtc-fill-${p.value})`}
+                      // With several series the fills only tint; the focused
+                      // series gets the full gradient so it lifts off the rest.
+                      fillOpacity={dimmed ? 0 : focused ? 1 : 0.35}
+                      animationDuration={500}
+                      dot={({ cx, cy, payload }) =>
+                        !showDots ||
+                        cx == null ||
+                        cy == null ||
+                        !((payload as DayRow)[p.value] as number) ? (
                           <g />
                         ) : (
                           <g opacity={opacity}>
@@ -439,7 +467,7 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
                   );
                 })
               )}
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
         </div>
       )}
@@ -467,7 +495,9 @@ export function DailyTimeChart({ entries }: { entries: LogEntryDTO[] }) {
       {hasData && mode === "split" && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-edge-faint pt-3">
           {PILLAR_OPTIONS.map((p) => {
-            const dimmed = active !== null && active !== p.value;
+            // Unplotted (0h) pillars read as muted too, so the legend matches the plot.
+            const dimmed =
+              (active !== null && active !== p.value) || !plotted.some((q) => q.value === p.value);
             return (
               <button
                 key={p.value}
