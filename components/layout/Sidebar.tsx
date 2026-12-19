@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Table2,
+  Users,
   NotebookPen,
   LayoutGrid,
   Trophy,
@@ -15,6 +16,7 @@ import { cn } from "@/lib/cn";
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/applications", label: "Applications", icon: Table2 },
+  { href: "/networking", label: "Networking", icon: Users },
   { href: "/ledger", label: "Ledger", icon: NotebookPen },
   { href: "/review", label: "Review", icon: LayoutGrid },
   { href: "/recap", label: "Recap", icon: Trophy },
@@ -74,4 +76,3 @@ export function Sidebar() {
     </aside>
   );
 }
-

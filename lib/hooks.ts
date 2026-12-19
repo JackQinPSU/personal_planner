@@ -2,6 +2,7 @@ import useSWR from "swr";
 import {
   ApplicationDTO,
   CategoryDTO,
+  ContactDTO,
   DailyPlanDTO,
   DayRatingDTO,
   EventDTO,
@@ -21,6 +22,12 @@ export function useApplications() {
     fetcher
   );
   return { applications: data ?? [], error, isLoading, mutate };
+}
+
+// Non-archived contacts, each with its full touch log.
+export function useContacts() {
+  const { data, error, isLoading, mutate } = useSWR<ContactDTO[]>("/api/contacts", fetcher);
+  return { contacts: data ?? [], error, isLoading, mutate };
 }
 
 export function useCategories() {
@@ -91,4 +98,3 @@ export function useRecapNote(period: RecapPeriod, startKey: string) {
   );
   return { recapNote: data?.[0] ?? null, error, isLoading, mutate };
 }
-

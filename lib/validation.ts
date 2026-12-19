@@ -167,3 +167,61 @@ export const recapNoteUpsertSchema = z.object({
   nextPeriod: z.string().max(RECAP_NOTE_MAX).optional().nullable(),
 });
 
+export const contactKindEnum = z.enum([
+  "RECRUITER",
+  "ENGINEER",
+  "HIRING_MANAGER",
+  "ALUM",
+  "PEER",
+  "OTHER",
+]);
+
+export const touchDirectionEnum = z.enum(["SENT", "RECEIVED", "MET"]);
+
+export const touchChannelEnum = z.enum([
+  "LINKEDIN_INVITE",
+  "LINKEDIN",
+  "EMAIL",
+  "TEXT",
+  "CALL",
+  "COFFEE",
+  "EVENT",
+  "OTHER",
+]);
+
+// Blank optional text is stored as null, never as "".
+const optionalText = z
+  .string()
+  .trim()
+  .transform((s) => s || null)
+  .optional()
+  .nullable();
+
+// Rendered as a link, so only http(s) gets through. A URL pasted without its
+// scheme ("linkedin.com/in/someone") is completed rather than rejected.
+const optionalWebUrl = z
+  .string()
+  .trim()
+  .transform((s) => (s && !/^[a-z][a-z\d+.-]*:/i.test(s) ? `https://${s}` : s))
+  .pipe(z.union([z.literal(""), z.url({ protocol: /^https?$/ })]))
+  .transform((s) => s || null)
+  .optional()
+  .nullable();
+
+export const contactCreateSchema = z.object({
+  name: z.string().trim().min(1),
+  company: optionalText,
+  role: optionalText,
+  kind: contactKindEnum.default("OTHER"),
+  linkedinUrl: optionalWebUrl,
+  notes: optionalText,
+});
+
+export const touchCreateSchema = z.object({
+  // A bare calendar day. Anything with a time in it could land on the wrong day
+  // once stored as UTC midnight.
+  date: z.iso.date(),
+  direction: touchDirectionEnum,
+  channel: touchChannelEnum,
+  note: optionalText,
+});

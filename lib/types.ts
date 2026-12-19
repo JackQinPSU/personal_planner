@@ -318,3 +318,96 @@ export interface RecapNoteDTO {
   nextPeriod: string | null;
 }
 
+// ----------------------------------------------------------------- Networking
+export type ContactKind =
+  | "RECRUITER"
+  | "ENGINEER"
+  | "HIRING_MANAGER"
+  | "ALUM"
+  | "PEER"
+  | "OTHER";
+
+export const CONTACT_KIND_OPTIONS: { value: ContactKind; label: string }[] = [
+  { value: "RECRUITER", label: "Recruiter" },
+  { value: "ENGINEER", label: "Engineer" },
+  { value: "HIRING_MANAGER", label: "Hiring manager" },
+  { value: "ALUM", label: "Alum" },
+  { value: "PEER", label: "Peer" },
+  { value: "OTHER", label: "Other" },
+];
+
+export function contactKindMeta(kind: ContactKind) {
+  return CONTACT_KIND_OPTIONS.find((k) => k.value === kind)!;
+}
+
+export type TouchDirection = "SENT" | "RECEIVED" | "MET";
+
+export const TOUCH_DIRECTION_OPTIONS: {
+  value: TouchDirection;
+  label: string;
+  color: string;
+  border: string;
+  bg: string;
+}[] = [
+  { value: "SENT", label: "Sent", color: "#8b90a0", border: "#3f4250", bg: "#0f1013" },
+  { value: "RECEIVED", label: "Received", color: "#22d3ee", border: "rgba(34,211,238,.45)", bg: "rgba(34,211,238,.1)" },
+  { value: "MET", label: "Met", color: "#a78bfa", border: "rgba(167,139,250,.45)", bg: "rgba(167,139,250,.1)" },
+];
+
+export function touchDirectionMeta(direction: TouchDirection) {
+  return TOUCH_DIRECTION_OPTIONS.find((d) => d.value === direction)!;
+}
+
+export type TouchChannel =
+  | "LINKEDIN_INVITE"
+  | "LINKEDIN"
+  | "EMAIL"
+  | "TEXT"
+  | "CALL"
+  | "COFFEE"
+  | "EVENT"
+  | "OTHER";
+
+export const TOUCH_CHANNEL_OPTIONS: { value: TouchChannel; label: string }[] = [
+  { value: "LINKEDIN", label: "LinkedIn" },
+  { value: "LINKEDIN_INVITE", label: "LinkedIn invite" },
+  { value: "EMAIL", label: "Email" },
+  { value: "TEXT", label: "Text" },
+  { value: "CALL", label: "Call" },
+  { value: "COFFEE", label: "Coffee chat" },
+  { value: "EVENT", label: "Event" },
+  { value: "OTHER", label: "Other" },
+];
+
+export function touchChannelMeta(channel: TouchChannel) {
+  return TOUCH_CHANNEL_OPTIONS.find((c) => c.value === channel)!;
+}
+
+export interface TouchDTO {
+  id: string;
+  contactId: string;
+  date: string;
+  direction: TouchDirection;
+  channel: TouchChannel;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface ContactDTO {
+  id: string;
+  name: string;
+  company: string | null;
+  role: string | null;
+  kind: ContactKind;
+  linkedinUrl: string | null;
+  email: string | null;
+  source: string | null;
+  notes: string | null;
+  applicationId: string | null;
+  referredAt: string | null;
+  followUpOn: string | null;
+  archivedAt: string | null;
+  touches: TouchDTO[];
+  createdAt: string;
+  updatedAt: string;
+}
